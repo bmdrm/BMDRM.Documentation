@@ -8,8 +8,8 @@
     "dark": "#5B21B6"
   },
   "favicon": {
-    "light": "/images/android-chrome-192x192.png",
-    "dark": "/images/android-chrome-192x192.png"
+    "light": "/images/bmdrm-icon-light.svg",
+    "dark": "/images/bmdrm-icon-dark.svg"
   },
   "navigation": {
     "groups": [
@@ -61,8 +61,8 @@
     ]
   },
   "logo": {
-    "light": "/images/transparent-image.png",
-    "dark": "/images/converted-smart.png",
+    "light": "/images/bmdrm-icon-light.svg",
+    "dark": "/images/bmdrm-icon-dark.svg",
     "href": "https://bmdrm.com/"
   },
   "navbar": {
