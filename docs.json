@@ -8,8 +8,8 @@
     "dark": "#5B21B6"
   },
   "favicon": {
-    "light": "/images/bmdrm-icon-light.svg",
-    "dark": "/images/bmdrm-icon-dark.svg"
+    "light": "/images/light.png",
+    "dark": "/images/dark.png"
   },
   "navigation": {
     "groups": [
@@ -61,8 +61,8 @@
     ]
   },
   "logo": {
-    "light": "/images/bmdrm-icon-light.svg",
-    "dark": "/images/bmdrm-icon-dark.svg",
+    "light": "/images/bmdrm-docs-icon.png",
+    "dark": "/images/bmdrm-docs-dark.png",
     "href": "https://bmdrm.com/"
   },
   "navbar": {
