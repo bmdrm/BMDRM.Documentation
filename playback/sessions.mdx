@@ -1,0 +1,110 @@
+---
+title: "Create playback sessions"
+description: "Create a playback link for each viewer from your server."
+---
+
+A playback session gives one viewer a link to play one video. Your server creates a session with an [API key](/get-started/api-keys) each time a viewer opens a video, then [embeds the link](/playback/embed) in your page.
+
+## Request
+
+```http
+GET https://cdn-lb.video-crypt.com/api/Sessions?videoId=VIDEO_ID&userId=VIEWER_ID
+API-KEY: YOUR_API_KEY
+```
+
+| Parameter | Required | Description |
+| --- | --- | --- |
+| `videoId` | Yes | The video's ID, shown on its [details page](/videos/details) and in the **Embed video** dialog. |
+| `userId` | No | Your ID for the viewer, for example their user ID in your app. If you leave it out, BMDRM uses a random ID for the session. |
+
+The viewer ID is what the [watermark](/protection/watermarks) shows and what you [block](/protection/block-viewers).
+
+<CodeGroup>
+
+```bash curl
+curl -G "https://cdn-lb.video-crypt.com/api/Sessions" \
+  --data-urlencode "videoId=VIDEO_ID" \
+  --data-urlencode "userId=VIEWER_ID" \
+  -H "API-KEY: YOUR_API_KEY"
+```
+
+```js Node.js
+const url = new URL("https://cdn-lb.video-crypt.com/api/Sessions");
+url.search = new URLSearchParams({ videoId, userId: viewer.id });
+
+const response = await fetch(url, {
+  headers: { "API-KEY": process.env.BMDRM_API_KEY },
+});
+if (!response.ok) throw new Error(`Session failed: ${response.status}`);
+
+const { urlToEdge } = await response.json();
+```
+
+```php PHP
+$ch = curl_init('https://cdn-lb.video-crypt.com/api/Sessions?' . http_build_query([
+    'videoId' => $videoId,
+    'userId' => $viewerId,
+]));
+curl_setopt_array($ch, [
+    CURLOPT_HTTPHEADER => ['API-KEY: ' . getenv('BMDRM_API_KEY')],
+    CURLOPT_RETURNTRANSFER => true,
+]);
+$body = curl_exec($ch);
+$status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+curl_close($ch);
+
+if ($status !== 200) {
+    throw new RuntimeException("Session failed: $status");
+}
+$urlToEdge = json_decode($body, true)['urlToEdge'];
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    "https://cdn-lb.video-crypt.com/api/Sessions",
+    params={"videoId": video_id, "userId": viewer_id},
+    headers={"API-KEY": os.environ["BMDRM_API_KEY"]},
+    timeout=10,
+)
+response.raise_for_status()
+url_to_edge = response.json()["urlToEdge"]
+```
+
+</CodeGroup>
+
+## Response
+
+```json
+{
+  "urlToEdge": "https://edge-1.video-crypt.com/player?userId=VIEWER_ID&…&signature=…"
+}
+```
+
+`urlToEdge` is the playback link. Put it in your iframe's `src`, or send the viewer to it.
+
+## How sessions work
+
+- **One link, one playback.** Playback links are single-use and expire after a set time. Create a new session every time a viewer opens a video, and never give one viewer's link to another.
+- **Device limit.** BMDRM limits how many devices a viewer can stream on at once. Over the limit, their oldest session stops, and that player shows **Playback stopped on this device**. See [Session security](/protection/sessions#device-limit).
+- **Blocked viewers.** For a viewer you've [blocked](/protection/block-viewers), the request fails with `403` until the block ends.
+
+## Errors
+
+| Status | Body | Cause |
+| --- | --- | --- |
+| `400` | A validation error | `videoId` isn't a valid video ID. |
+| `401` | `Invalid API Key`, `Invalid Signature` or empty | The `API-KEY` header is missing, or the key is wrong, expired or revoked. |
+| `401` | `Video not found` | The video isn't in your workspace. |
+| `403` | JSON, shown below | You blocked this viewer. |
+
+For a blocked viewer, `blockedUntil` is when the block ends:
+
+```json
+{
+  "message": "Your account is temporarily blocked",
+  "blockedUntil": "2026-12-25T10:00:00+00:00"
+}
+```

@@ -1,0 +1,72 @@
+---
+title: "Quickstart"
+description: "Create an account, upload your first video and embed it with DRM protection."
+---
+
+Playing your first protected video takes three steps: create an account, upload a video and embed it.
+
+<Info>
+  Your free trial lasts **30 days** and includes **5 GB of storage** and **2 GB of bandwidth**. No payment card is required.
+</Info>
+
+<Steps>
+  <Step title="Create your account">
+    1. Go to [dash.bmdrm.com/en/register](https://dash.bmdrm.com/en/register).
+    2. Enter your **Email**, a **Workspace name** and a **Password**, then select **Create account**.
+    3. Confirm your email address with the link BMDRM sends you, then sign in.
+
+    <Frame>
+      <img src="/images/quickstart/sign-up.png" alt="The Create your Studio sign-up form" />
+    </Frame>
+  </Step>
+
+  <Step title="Upload a video">
+    1. In the sidebar, select **Videos**, then **Upload videos**.
+    2. Drop your video in the dialog or browse for it, then select **Upload**.
+
+    <Frame>
+      <img src="/images/quickstart/upload-dialog.png" alt="The Upload videos dialog with one video ready to upload" />
+    </Frame>
+
+    Keep this browser tab open until the upload finishes. BMDRM then encodes and encrypts the video, which is ready to play when its status is **Ready**.
+  </Step>
+
+  <Step title="Embed it">
+    1. On the video's card, open the **⋮** menu and select **Embed**.
+
+        <Frame>
+          <img src="/images/quickstart/embed-menu.png" alt="A Ready video card with its menu open on Embed" style={{ maxWidth: "360px" }} />
+        </Frame>
+
+    2. Under **Embed code**, select **Copy** and paste the code into your page's HTML where the player should appear.
+
+        <Frame>
+          <img src="/images/quickstart/embed-code.png" alt="The Embed code section of the Embed video dialog, with its Copy button" />
+        </Frame>
+
+    To embed the video for every visitor, your server creates the URL in `src` for each viewer: see [Embed videos on your site](/playback/embed).
+
+    <Tip>
+      To share the video without a website, copy the **Direct play link** from the same dialog instead. It opens the video in the BMDRM player.
+
+      <img src="/images/quickstart/play-link.png" alt="The Direct play link field with its Copy button" style={{ maxWidth: "420px" }} />
+    </Tip>
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Embed videos on your site" icon="code" href="/playback/embed">
+    Create a playback URL for each viewer from your server.
+  </Card>
+  <Card title="Protect your videos" icon="shield-halved" href="/protection/overview">
+    Choose the websites and countries where your videos play, and add a watermark.
+  </Card>
+  <Card title="Customize the player" icon="palette" href="/playback/players">
+    Match the player to your brand and pick the controls viewers see.
+  </Card>
+  <Card title="Plugins and SDKs" icon="puzzle-piece" href="/integrations/overview">
+    Play your videos in WordPress, Moodle or a Flutter app.
+  </Card>
+</CardGroup>

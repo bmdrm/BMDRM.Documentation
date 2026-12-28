@@ -1,0 +1,44 @@
+---
+title: "Video states"
+description: "What each video status means, from upload to playback."
+---
+
+Every video in your [library](/videos/library) shows its status, and you can filter the library by status.
+
+<Frame>
+  <img src="/images/encoding/states.png" alt="The video list with one video Processing, one Pending, one Ready and one Failed" />
+</Frame>
+
+| Status | Meaning |
+| --- | --- |
+| **Pending** | BMDRM has your file, and the video is waiting to be encoded. |
+| **Processing** | BMDRM is encoding and encrypting the video. |
+| **Ready** | The video can be embedded and played. |
+| **Failed** | BMDRM couldn't process the video. See [Failed videos](#failed-videos). |
+
+While a file uploads from your computer, its progress shows in the upload panel. The video appears in your library shortly after the upload finishes. See [How encoding works](/encoding/overview).
+
+## Processing progress
+
+While a video is **Processing**, its card shows a progress bar and how much of it has been transcoded. The library updates on its own.
+
+<Frame>
+  <img src="/images/encoding/processing-card.png" alt="A video card with the Processing status, a progress bar and 42% transcoded" />
+</Frame>
+
+You can embed a video once it's **Ready**. You can change its title, description, tags and collection at any time.
+
+## Failed videos
+
+Select **Retry encoding** on a failed video to process it again, without uploading it again. See [Retry a failed video](/videos/details#retry-a-failed-video).
+
+If BMDRM says the file can't be read as audio or video, the file is damaged or isn't a media file. Upload a new copy.
+
+## Alerts on the Home page
+
+The **Home** page warns you about:
+
+- Videos that failed to process in the last 30 days.
+- Videos still processing more than 2 hours after they started.
+
+Each alert lists the videos, with a link to review them.

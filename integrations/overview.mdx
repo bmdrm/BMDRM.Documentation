@@ -1,0 +1,34 @@
+---
+title: "Integrations overview"
+description: "Play your videos in WordPress, Moodle and Flutter apps, and upload from your desktop."
+---
+
+<CardGroup cols={2}>
+  <Card title="WordPress" icon="wordpress" href="/integrations/wordpress">
+    Add videos to posts and pages with a block or a shortcode.
+  </Card>
+  <Card title="Moodle" icon="graduation-cap" href="/integrations/moodle">
+    Add videos to courses with a shortcode, for the students enrolled in them.
+  </Card>
+  <Card title="Flutter SDK" icon="mobile-screen" href="/integrations/flutter">
+    Play protected videos in your Android and iOS app.
+  </Card>
+  <Card title="Desktop app" icon="desktop" href="/integrations/desktop-app">
+    Upload large batches and manage your library from Windows, macOS or Linux.
+  </Card>
+</CardGroup>
+
+## How they connect
+
+| Integration | Signs in with | Viewer ID |
+| --- | --- | --- |
+| WordPress | An [API key](/get-started/api-keys) | The viewer's WordPress username |
+| Moodle | An API key | The viewer's Moodle username |
+| Flutter SDK | Sessions your server creates with an API key | The ID your server sends |
+| Desktop app | Your BMDRM account | – |
+
+The viewer ID identifies the viewer in your [watermark](/protection/watermarks), and it's the ID you use to [block a viewer](/protection/block-viewers).
+
+Create a separate API key for each integration, so you can revoke one without stopping the others.
+
+For any other website, [embed the player](/playback/embed) in your page.

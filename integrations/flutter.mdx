@@ -1,0 +1,255 @@
+---
+title: "Flutter SDK"
+description: "Play protected videos in your Android and iOS app."
+---
+
+The [`bmdrm_mobile`](https://pub.dev/packages/bmdrm_mobile) package plays your videos with Widevine on Android and FairPlay on iOS. The [watermark](/protection/watermarks) you use in the dashboard shows in the app too.
+
+## Requirements
+
+| | Minimum |
+| --- | --- |
+| Flutter | 3.32 (Dart 3.8) |
+| Android | `minSdk` 21, `compileSdk` 35 |
+| iOS | 12.0 |
+
+## Install the package
+
+```bash
+flutter pub add bmdrm_mobile http
+```
+
+The examples on this page use `http` to call your server. You can use any HTTP client.
+
+## Create sessions on your server
+
+Your app asks your server for a session, and your server asks BMDRM. The API key stays on your server.
+
+<Warning>
+  Never put your API key in the app. Anyone can extract it from the installed package.
+</Warning>
+
+For mobile apps, use the `v2.0` sessions endpoint. It takes the same `videoId`, `userId` and `API-KEY` as the [web endpoint](/playback/sessions#request).
+
+<CodeGroup>
+
+```bash cURL
+curl "https://cdn-lb.video-crypt.com/api/v2.0/Sessions?videoId=VIDEO_ID&userId=VIEWER_ID" \
+  -H "API-KEY: YOUR_API_KEY"
+```
+
+```javascript Node.js
+app.post("/videos/:videoId/session", requireUser, async (req, res) => {
+  const params = new URLSearchParams({
+    videoId: req.params.videoId,
+    userId: req.user.id,
+  });
+  const response = await fetch(
+    `https://cdn-lb.video-crypt.com/api/v2.0/Sessions?${params}`,
+    { headers: { "API-KEY": process.env.BMDRM_API_KEY } }
+  );
+  if (!response.ok) return res.sendStatus(502);
+  res.json(await response.json());
+});
+```
+
+</CodeGroup>
+
+In your endpoint, check that the signed-in user can watch the video. Then return BMDRM's response to the app unchanged:
+
+```json
+{
+  "edge": "https://edge-1.video-crypt.com",
+  "videoId": "VIDEO_ID",
+  "signature": "…",
+  "userId": "VIEWER_ID",
+  "subscriptionId": "…",
+  "sessionId": "…",
+  "nonce": "…",
+  "date": 1798452000
+}
+```
+
+Errors are the same as for the [web endpoint](/playback/sessions#errors).
+
+## Play a video
+
+Create the session when the viewer opens the video, then pass it to the player:
+
+```dart
+import 'dart:convert';
+
+import 'package:bmdrm_mobile/bmdrm_mobile.dart';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+Future<Map<String, dynamic>> createSession(String videoId) async {
+  // Your endpoint. Send your app's own sign-in token with the request.
+  final response = await http.post(
+    Uri.parse('https://api.example.com/videos/$videoId/session'),
+  );
+  if (response.statusCode != 200) {
+    throw Exception('Could not create a playback session');
+  }
+  return jsonDecode(response.body) as Map<String, dynamic>;
+}
+
+class LessonPage extends StatefulWidget {
+  const LessonPage({super.key, required this.videoId});
+
+  final String videoId;
+
+  @override
+  State<LessonPage> createState() => _LessonPageState();
+}
+
+class _LessonPageState extends State<LessonPage> {
+  late final session = createSession(widget.videoId);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(),
+      body: FutureBuilder(
+        future: session,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Center(child: Text('This video is unavailable.'));
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return AspectRatio(
+            aspectRatio: 16 / 9,
+            child: BmdrmVideoPlayer.drmFromBackendSession(
+              backendSession: snapshot.data!,
+              newSessionOnFailure: () => createSession(widget.videoId),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+```
+
+A session plays once. `newSessionOnFailure` gets a new one when the viewer selects **Try again**, for example after their session expired or stopped because of the [device limit](/protection/sessions#device-limit).
+
+The player needs a `MaterialApp` above it.
+
+## Test on a device
+
+Test on a physical device. For security, the player closes the app when a debugger is attached; detach it before testing playback.
+
+## Player options
+
+| Option | What it does |
+| --- | --- |
+| `width`, `height`, `alignment` | Size and position of the player. |
+| `showControls` | Shows the player's controls. On by default. |
+| `resumeId` | The name the viewer's position is saved under. By default, the video's ID. |
+| `resumeFromLastPosition` | Starts where the viewer stopped. On by default. |
+| `newSessionOnFailure` | Returns a new session for **Try again**. |
+| `errorBuilder` | Replaces the error screen. |
+| `fullscreenController` | Controls fullscreen, quality and position from your code. |
+| `watermarkConfig` | Replaces the dashboard's watermark in this player. |
+
+To follow playback, use the callbacks: `onPlay`, `onPause`, `onStop`, `onPositionChanged`, `onDurationChanged`, `onFullscreenEnter`, `onFullscreenExit`, `onVideoQualityChanged` and `onError`.
+
+## Resume and continue watching
+
+The player saves the viewer's position on the device and starts there the next time. If your app has several users on one device, put the user's ID in `resumeId`.
+
+List the videos the viewer started, for a "Continue watching" row:
+
+```dart
+final entries = await VideoPlayerController.continueWatching(limit: 10);
+
+for (final entry in entries) {
+  print('${entry.resumeId}: ${(entry.progress * 100).round()}%');
+}
+```
+
+`VideoPlayerController` also has these static methods:
+
+| Method | What it does |
+| --- | --- |
+| `getSavedPosition(resumeId)` | Returns the saved position. |
+| `clearSavedPosition(resumeId)` | Forgets one video's position. |
+| `clearAllSavedPositions()` | Forgets every position. Call it when the user signs out. |
+
+## Control the player
+
+Create a `BmdrmFullscreenController`, pass it as `fullscreenController`, and dispose of it with your widget:
+
+```dart
+final controller = BmdrmFullscreenController();
+
+controller.enterFullscreen();
+controller.seekTo(const Duration(minutes: 2));
+```
+
+### Quality picker
+
+On Android, viewers choose the quality in the player's menu. To offer the same choice on iOS 15 and later, build a picker from the controller:
+
+```dart
+ListenableBuilder(
+  listenable: controller,
+  builder: (context, _) => DropdownButton<int>(
+    value: controller.currentVideoQuality.id,
+    items: [
+      const DropdownMenuItem(value: -1, child: Text('Auto')),
+      for (final quality in controller.videoQualities)
+        DropdownMenuItem(value: quality.id, child: Text(quality.label)),
+    ],
+    onChanged: (id) => controller.selectVideoQuality(id ?? -1),
+  ),
+)
+```
+
+### Panel in fullscreen
+
+Show your own widgets beside the video in fullscreen, such as lesson notes:
+
+```dart
+BmdrmVideoPlayer.drmFromBackendSession(
+  backendSession: session,
+  fullscreenDrawerToggle: const BmdrmDrawerToggle(label: 'Lesson notes'),
+  fullscreenDrawerBuilder: (context, controller) => const LessonNotes(),
+)
+```
+
+## Handle errors
+
+The player shows a message and, when trying again can help, a **Try again** button. To design your own, use `errorBuilder`:
+
+```dart
+errorBuilder: (context, error, retry) => Column(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Text(error.message),
+    if (error.canRetry)
+      TextButton(onPressed: retry, child: const Text('Try again')),
+  ],
+),
+```
+
+`error.message` is written for viewers. Send `error.technicalDetails` to your logs only: it can contain links and tokens.
+
+| `error.kind` | Cause |
+| --- | --- |
+| `network` | The device can't reach BMDRM. |
+| `sessionExpired` | The session is no longer valid. Create a new one. |
+| `notAuthorized` | BMDRM refused the session, for example because it was already used. |
+| `drmNotSupported` | The device can't play protected video. Emulators and simulators can't. |
+| `videoUnavailable` | The video is missing or can't be played. |
+| `unknown` | Any other error. |
+
+## Release your Android app
+
+Build the release with obfuscation, and keep the debug symbols to read crash reports:
+
+```bash
+flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info
+```

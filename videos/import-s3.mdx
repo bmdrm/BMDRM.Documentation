@@ -1,0 +1,58 @@
+---
+title: "Amazon S3 and S3-compatible"
+description: "Import videos from an Amazon S3 bucket or any S3-compatible storage."
+---
+
+## What you'll need
+
+An access key ID and secret access key that can list the bucket and read its files: `s3:ListBucket` on the bucket and `s3:GetObject` on its objects. On AWS, this policy is enough:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::BUCKET_NAME"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::BUCKET_NAME/*"
+    }
+  ]
+}
+```
+
+## Connect a bucket
+
+1. In the sidebar, select **Imports**, then **Amazon S3**.
+2. Select **New bucket**.
+3. Enter a **Display name**, the **Access key ID**, the **Secret access key** and the **Bucket name**, then choose the bucket's **Region**.
+    <Frame>
+      <img src="/images/videos/s3-connect.png" alt="The New S3 connection form with a display name, access key, bucket name and the eu-west-1 region" style={{ maxWidth: '480px' }} />
+    </Frame>
+4. Select **Connect**.
+
+### S3-compatible storage
+
+For storage other than AWS, set **Region** to **Custom or S3-compatible (no region)** and enter your provider's **Endpoint URL**. Use the base host only, without the bucket name, such as `https://s3.example-provider.com`.
+
+## Import videos
+
+1. On the bucket, select **Browse and import**.
+2. Open folders, or search for files, and select the videos to import.
+    <Frame>
+      <img src="/images/videos/s3-browse.png" alt="The Browse and import tab of a bucket with three videos selected and the Import (3) button" />
+    </Frame>
+3. Select **Import**.
+
+See [Import overview](/videos/import) for what happens next.
+
+## Manage a bucket
+
+On the bucket, select **Browse and import**, then open **Connection info**:
+
+- **Health check** tests the connection.
+- **Disconnect** removes the bucket from BMDRM. The videos you imported stay in your library.

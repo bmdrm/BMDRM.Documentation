@@ -1,0 +1,2275 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "BMDRM API",
+    "version": "1.0.0",
+    "description": "Upload and manage your videos, and create playback sessions."
+  },
+  "servers": [
+    {
+      "url": "https://app.bmdrm.com"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Videos"
+    },
+    {
+      "name": "Collections"
+    },
+    {
+      "name": "Tags"
+    },
+    {
+      "name": "Uploads"
+    },
+    {
+      "name": "Playback sessions"
+    }
+  ],
+  "paths": {
+    "/api/PublicVideos": {
+      "get": {
+        "tags": [
+          "Videos"
+        ],
+        "summary": "List videos",
+        "description": "Returns your videos, newest first, one page at a time.",
+        "parameters": [
+          {
+            "name": "term",
+            "in": "query",
+            "required": false,
+            "description": "Returns videos whose title, description or ID contains this text.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Returns videos in this [state](/encoding/states) only.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Uploading",
+                "Pending",
+                "Processing",
+                "Ready",
+                "Failed",
+                "Scanning",
+                "ScanFailed"
+              ]
+            }
+          },
+          {
+            "name": "collection",
+            "in": "query",
+            "required": false,
+            "description": "`all` for every video, `unorganized` for videos in no collection, or a collection's ID.",
+            "schema": {
+              "type": "string",
+              "default": "all"
+            }
+          },
+          {
+            "name": "includeDescendants",
+            "in": "query",
+            "required": false,
+            "description": "When `collection` is an ID, also returns the videos in its sub-collections.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "required": false,
+            "description": "The page to return, starting at 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "How many videos to return per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of videos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "videos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Video"
+                      }
+                    },
+                    "currentPage": {
+                      "type": "integer",
+                      "description": "The page returned."
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "description": "How many pages there are."
+                    }
+                  }
+                },
+                "example": {
+                  "videos": [
+                    {
+                      "id": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10",
+                      "status": "Ready",
+                      "title": "Lighting for interviews",
+                      "description": "Key, fill and back light for a seated interview.",
+                      "duration": "00:14:36",
+                      "progress": 100,
+                      "views": 644,
+                      "thumbnail": "https://example.com/thumbnails/lighting-for-interviews.jpg",
+                      "date": "2026-12-10T09:24:00Z",
+                      "collectionId": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73",
+                      "tags": [
+                        {
+                          "id": "c2a7f4e9-1b3d-4e8a-a6f2-9d5c7b1e3f08",
+                          "label": "Intermediate",
+                          "color": "#FFB400"
+                        }
+                      ]
+                    }
+                  ],
+                  "currentPage": 1,
+                  "totalPages": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter isn't valid.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Invalid pageNumber or pageSize"
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked. If a key was sent, the body says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Key not found"
+              }
+            }
+          },
+          "404": {
+            "description": "The collection doesn't exist in your workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Collection not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/PublicVideos/{id}": {
+      "get": {
+        "tags": [
+          "Videos"
+        ],
+        "summary": "Get a video",
+        "description": "Returns one video, with the technical details of its original file.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The video's ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+            },
+            "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The video.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoDetails"
+                },
+                "example": {
+                  "id": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10",
+                  "status": "Ready",
+                  "title": "Lighting for interviews",
+                  "description": "Key, fill and back light for a seated interview.",
+                  "duration": "00:14:36",
+                  "progress": 100,
+                  "views": 644,
+                  "thumbnail": "https://example.com/thumbnails/lighting-for-interviews.jpg",
+                  "date": "2026-12-10T09:24:00Z",
+                  "collectionId": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73",
+                  "tags": [
+                    {
+                      "id": "c2a7f4e9-1b3d-4e8a-a6f2-9d5c7b1e3f08",
+                      "label": "Intermediate",
+                      "color": "#FFB400"
+                    }
+                  ],
+                  "probe": {
+                    "streams": [
+                      {
+                        "index": 0,
+                        "codec_name": "h264",
+                        "codec_type": "video",
+                        "width": 1920,
+                        "height": 1080
+                      }
+                    ],
+                    "format": {
+                      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+                      "duration": "876.000000",
+                      "size": "98304000"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked. If a key was sent, the body says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Key not found"
+              }
+            }
+          },
+          "404": {
+            "description": "The video doesn't exist in your workspace."
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Videos"
+        ],
+        "summary": "Edit a video",
+        "description": "Sets the title, description, collection and tags in one request. Send all four fields: to keep a value, send the one from [Get a video](/api-reference/videos/get-a-video).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The video's ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+            },
+            "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "The title. It can't be empty."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The description, or `null` for none."
+                  },
+                  "collectionId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid",
+                    "description": "The collection to put the video in, or `null` to take it out of its collection."
+                  },
+                  "tagIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "description": "Every tag the video should have. Tags left out are removed, and `[]` removes them all. See [List tags](/api-reference/tags/list-tags)."
+                  }
+                },
+                "required": [
+                  "title",
+                  "description",
+                  "collectionId",
+                  "tagIds"
+                ]
+              },
+              "example": {
+                "title": "Lighting for interviews",
+                "description": "Key, fill and back light for a seated interview.",
+                "collectionId": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73",
+                "tagIds": [
+                  "c2a7f4e9-1b3d-4e8a-a6f2-9d5c7b1e3f08"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The video was changed."
+          },
+          "400": {
+            "description": "A field is missing, or the title is empty.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Title is required"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked. If a key was sent, the body says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Key not found"
+              }
+            }
+          },
+          "404": {
+            "description": "The video, the collection or one of the tags doesn't exist in your workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Collection not found"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Videos"
+        ],
+        "summary": "Delete a video",
+        "description": "Permanently deletes a video. You can't undo this. The video must be in the `Ready`, `Failed` or `ScanFailed` state.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The video's ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+            },
+            "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The video was deleted."
+          },
+          "400": {
+            "description": "The video is still uploading or being processed.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Video cannot be deleted unless it is in 'Failed', 'ScanFailed' or 'Ready' status."
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked. If a key was sent, the body says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Key not found"
+              }
+            }
+          },
+          "404": {
+            "description": "The video doesn't exist in your workspace."
+          }
+        }
+      }
+    },
+    "/api/PublicVideos/{id}/thumbnail": {
+      "post": {
+        "tags": [
+          "Videos"
+        ],
+        "summary": "Set the thumbnail",
+        "description": "Replaces a video's thumbnail with your image.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The video's ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+            },
+            "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "imageFile": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "The image, up to 10 MB."
+                  }
+                },
+                "required": [
+                  "imageFile"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The thumbnail was replaced.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "The new thumbnail's URL."
+                    }
+                  }
+                },
+                "example": {
+                  "url": "https://example.com/thumbnails/lighting-for-interviews.jpg"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The file is missing, isn't an image or is larger than 10 MB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "The file must be an image"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked. If a key was sent, the body says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Key not found"
+              }
+            }
+          },
+          "404": {
+            "description": "The video doesn't exist in your workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Video not found"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The image couldn't be saved. Try again."
+          }
+        }
+      }
+    },
+    "/api/PublicVideos/pre-signed-url/{id}": {
+      "get": {
+        "tags": [
+          "Videos"
+        ],
+        "summary": "Get a download link",
+        "description": "Returns a link to download the original file. The link works for 10 minutes, without an API key: don't share it with viewers.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The video's ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+            },
+            "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The download link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "The link to the original file."
+                    }
+                  }
+                },
+                "example": {
+                  "url": "https://example.com/originals/lighting-for-interviews?signature=…"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked. If a key was sent, the body says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Key not found"
+              }
+            }
+          },
+          "404": {
+            "description": "The video doesn't exist in your workspace."
+          }
+        }
+      }
+    },
+    "/api/PublicCollections": {
+      "get": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "List collections",
+        "description": "Returns every collection in your workspace, sorted by name. To rebuild the tree, use each collection's `parentId`.",
+        "parameters": [
+          {
+            "name": "includeVideoCounts",
+            "in": "query",
+            "required": false,
+            "description": "Fills each collection's `videoCount`.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Your collections.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Collection"
+                  }
+                },
+                "example": [
+                  {
+                    "id": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73",
+                    "name": "Core skills",
+                    "description": "Lighting, color and sound.",
+                    "parentId": null,
+                    "videoCount": 3,
+                    "createdAt": "2026-12-05T08:00:00Z",
+                    "updatedAt": null
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked. If a key was sent, the body says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Key not found"
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "Create a collection",
+        "description": "Creates a collection at the top level or inside another one, up to 10 levels deep.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name, up to 200 characters. Two collections in the same place can't have the same name.",
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The description."
+                  },
+                  "parentId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid",
+                    "description": "The collection to create it in. Leave it out for the top level."
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "example": {
+                "name": "Core skills",
+                "description": "Lighting, color and sound.",
+                "parentId": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                },
+                "example": {
+                  "id": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73",
+                  "name": "Core skills",
+                  "description": "Lighting, color and sound.",
+                  "parentId": null,
+                  "videoCount": null,
+                  "createdAt": "2026-12-05T08:00:00Z",
+                  "updatedAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The name is empty or too long, or the collection would be more than 10 levels deep.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Name is required"
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked. If a key was sent, the body says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Key not found"
+              }
+            }
+          },
+          "404": {
+            "description": "The parent collection doesn't exist in your workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Parent collection not found"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another collection in the same place already has this name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "A collection with that name already exists here"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/PublicCollections/{id}": {
+      "get": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "Get a collection",
+        "description": "Returns one collection.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The collection's ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73"
+            },
+            "example": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                },
+                "example": {
+                  "id": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73",
+                  "name": "Core skills",
+                  "description": "Lighting, color and sound.",
+                  "parentId": null,
+                  "videoCount": null,
+                  "createdAt": "2026-12-05T08:00:00Z",
+                  "updatedAt": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked. If a key was sent, the body says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Key not found"
+              }
+            }
+          },
+          "404": {
+            "description": "The collection doesn't exist in your workspace."
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "Edit a collection",
+        "description": "Sets the name and description. If you leave out `description`, it's cleared.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The collection's ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73"
+            },
+            "example": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name, up to 200 characters. Two collections in the same place can't have the same name.",
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The description, or `null` for none."
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "example": {
+                "name": "Core skills",
+                "description": "Lighting, color and sound."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The changed collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                },
+                "example": {
+                  "id": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73",
+                  "name": "Core skills",
+                  "description": "Lighting, color and sound.",
+                  "parentId": null,
+                  "videoCount": null,
+                  "createdAt": "2026-12-05T08:00:00Z",
+                  "updatedAt": "2026-12-12T14:30:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The name is empty or too long.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Name is required"
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked. If a key was sent, the body says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Key not found"
+              }
+            }
+          },
+          "404": {
+            "description": "The collection doesn't exist in your workspace."
+          },
+          "409": {
+            "description": "Another collection in the same place already has this name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "A collection with that name already exists here"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "Delete a collection",
+        "description": "Deletes a collection and its sub-collections. The videos in them aren't deleted: they're left in no collection.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The collection's ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73"
+            },
+            "example": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The collection was deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deletedSubCollections": {
+                      "type": "integer",
+                      "description": "How many sub-collections were deleted with it."
+                    },
+                    "videosMovedToUnorganized": {
+                      "type": "integer",
+                      "description": "How many videos are now in no collection."
+                    }
+                  }
+                },
+                "example": {
+                  "deletedSubCollections": 0,
+                  "videosMovedToUnorganized": 3
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked. If a key was sent, the body says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Key not found"
+              }
+            }
+          },
+          "404": {
+            "description": "The collection doesn't exist in your workspace."
+          }
+        }
+      }
+    },
+    "/api/PublicCollections/{id}/move": {
+      "put": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "Move a collection",
+        "description": "Moves a collection, with its sub-collections, inside another one or to the top level.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The collection's ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73"
+            },
+            "example": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "parentId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid",
+                    "description": "The collection to move it into, or `null` for the top level."
+                  }
+                }
+              },
+              "example": {
+                "parentId": "d41f6c90-2b7e-4a35-8c1d-0e9a5b3f7c62"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The moved collection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                },
+                "example": {
+                  "id": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73",
+                  "name": "Core skills",
+                  "description": "Lighting, color and sound.",
+                  "parentId": "d41f6c90-2b7e-4a35-8c1d-0e9a5b3f7c62",
+                  "videoCount": null,
+                  "createdAt": "2026-12-05T08:00:00Z",
+                  "updatedAt": "2026-12-12T14:30:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The new parent is the collection itself or one of its sub-collections, or the move would nest collections more than 10 levels deep.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Cannot move a collection into itself or one of its descendants"
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked. If a key was sent, the body says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Key not found"
+              }
+            }
+          },
+          "404": {
+            "description": "The collection or the new parent doesn't exist in your workspace.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Parent collection not found"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another collection in the same place already has this name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "A collection with that name already exists here"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/PublicTags": {
+      "get": {
+        "tags": [
+          "Tags"
+        ],
+        "summary": "List tags",
+        "description": "Returns your workspace's tags, sorted by label. You create tags in the [dashboard](/videos/tags).",
+        "responses": {
+          "200": {
+            "description": "Your tags.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Tag"
+                  }
+                },
+                "example": [
+                  {
+                    "id": "5e9b1c37-2d4a-4f86-b0e3-7a1c9d2e4b65",
+                    "label": "Beginner",
+                    "color": "#56CA00"
+                  },
+                  {
+                    "id": "c2a7f4e9-1b3d-4e8a-a6f2-9d5c7b1e3f08",
+                    "label": "Intermediate",
+                    "color": "#FFB400"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked. If a key was sent, the body says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Key not found"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/fileupload/Init": {
+      "post": {
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "Start an upload",
+        "description": "Starts an upload and creates its ID. See [Upload with the API](/videos/upload-api) for the whole flow and an example script.",
+        "servers": [
+          {
+            "url": "https://uploads.bmdrm.com"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "totalChunks": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "How many chunks you'll send."
+                  },
+                  "fileSize": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1,
+                    "description": "The file's size in bytes."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "The video's title."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The video's description."
+                  },
+                  "collectionId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid",
+                    "description": "The collection to put the video in."
+                  },
+                  "tags": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "description": "The IDs of the tags to give the video. See [List tags](/api-reference/tags/list-tags)."
+                  }
+                },
+                "required": [
+                  "totalChunks",
+                  "fileSize",
+                  "title"
+                ]
+              },
+              "example": {
+                "totalChunks": 4,
+                "fileSize": 98304000,
+                "title": "Lighting for interviews",
+                "collectionId": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The upload was started.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "uploadJobId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "Send it with every chunk. It's also the new video's ID."
+                    }
+                  }
+                },
+                "example": {
+                  "uploadJobId": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or isn't valid."
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "API key is not valid"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/fileupload/Upload": {
+      "post": {
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "Send a chunk",
+        "description": "Sends one chunk of the file. All chunks have the same size, except the last one, which can be smaller. You can send them in any order, and several at once.",
+        "servers": [
+          {
+            "url": "https://uploads.bmdrm.com"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uploadJobId",
+            "in": "query",
+            "required": true,
+            "description": "The ID returned by [Start an upload](/api-reference/uploads/start-an-upload).",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+            },
+            "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+          },
+          {
+            "name": "chunkNumber",
+            "in": "query",
+            "required": true,
+            "description": "The chunk's position, starting at 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "example": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "hash",
+            "in": "query",
+            "required": true,
+            "description": "The chunk's MD5 hash, in hexadecimal.",
+            "schema": {
+              "type": "string",
+              "example": "9e107d9d372bb6826bd81d3542a419d6"
+            },
+            "example": "9e107d9d372bb6826bd81d3542a419d6"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chunkFile": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "The chunk, up to 30 MB."
+                  }
+                },
+                "required": [
+                  "chunkFile"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The chunk arrived.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jobCompleted": {
+                      "type": "boolean",
+                      "description": "`true` once every chunk has arrived. BMDRM then processes the video."
+                    },
+                    "duplicate": {
+                      "type": "boolean",
+                      "description": "Present and `true` when this chunk had already arrived."
+                    }
+                  }
+                },
+                "example": {
+                  "jobCompleted": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The chunk doesn't match its hash, its number or the size declared at the start.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Hashes do not match"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "API key is not valid"
+              }
+            }
+          },
+          "404": {
+            "description": "The upload doesn't exist. Start it again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Unknown upload job on this node. Initialise the upload again."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The same chunk is still being received from another request. Retry it shortly.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "This chunk is still being written by another request; retry shortly."
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The chunk is larger than 30 MB."
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request POST \\\n  --url \"https://uploads.bmdrm.com/api/public/fileupload/Upload?uploadJobId=3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10&chunkNumber=1&hash=9e107d9d372bb6826bd81d3542a419d6\" \\\n  --header \"API-KEY: YOUR_API_KEY\" \\\n  --form \"chunkFile=@chunk-1\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "import { openAsBlob } from 'node:fs'\n\nconst form = new FormData()\nform.append('chunkFile', await openAsBlob('chunk-1'))\n\nconst params = new URLSearchParams({\n  uploadJobId: '3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10',\n  chunkNumber: '1',\n  hash: '9e107d9d372bb6826bd81d3542a419d6',\n})\n\nconst response = await fetch(`https://uploads.bmdrm.com/api/public/fileupload/Upload?${params}`, {\n  method: 'POST',\n  headers: { 'API-KEY': process.env.BMDRM_API_KEY },\n  body: form,\n})\nconsole.log(response.status, await response.text())"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.post(\n    \"https://uploads.bmdrm.com/api/public/fileupload/Upload\",\n    params={\n        \"uploadJobId\": \"3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10\",\n        \"chunkNumber\": \"1\",\n        \"hash\": \"9e107d9d372bb6826bd81d3542a419d6\",\n    },\n    headers={\"API-KEY\": os.environ[\"BMDRM_API_KEY\"]},\n    files={\"chunkFile\": open(\"chunk-1\", \"rb\")},\n)\nprint(response.status_code, response.text)"
+          }
+        ]
+      }
+    },
+    "/api/public/fileupload/State": {
+      "get": {
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "Get an upload's state",
+        "description": "Returns the chunks that arrived and the ones that are missing, so you can resume an interrupted upload.",
+        "servers": [
+          {
+            "url": "https://uploads.bmdrm.com"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uploadJobId",
+            "in": "query",
+            "required": true,
+            "description": "The ID returned by [Start an upload](/api-reference/uploads/start-an-upload).",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+            },
+            "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The upload's chunks.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "uploadJobId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "The upload's ID."
+                    },
+                    "totalChunks": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "description": "Every chunk by its number: its MD5 hash if it arrived, `null` if it's missing."
+                    }
+                  }
+                },
+                "example": {
+                  "uploadJobId": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10",
+                  "totalChunks": {
+                    "1": "9e107d9d372bb6826bd81d3542a419d6",
+                    "2": null,
+                    "3": null,
+                    "4": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The upload's ID is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Job id is missing."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "API key is not valid"
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request GET \\\n  --url \"https://uploads.bmdrm.com/api/public/fileupload/State?uploadJobId=3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10\" \\\n  --header \"API-KEY: YOUR_API_KEY\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const params = new URLSearchParams({\n  uploadJobId: '3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10',\n})\n\nconst response = await fetch(`https://uploads.bmdrm.com/api/public/fileupload/State?${params}`, {\n  headers: { 'API-KEY': process.env.BMDRM_API_KEY },\n})\nconsole.log(response.status, await response.text())"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://uploads.bmdrm.com/api/public/fileupload/State\",\n    params={\n        \"uploadJobId\": \"3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10\",\n    },\n    headers={\"API-KEY\": os.environ[\"BMDRM_API_KEY\"]},\n)\nprint(response.status_code, response.text)"
+          }
+        ]
+      }
+    },
+    "/api/public/fileupload/Clear": {
+      "get": {
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "Cancel an upload",
+        "description": "Cancels an upload and deletes the chunks that arrived.",
+        "servers": [
+          {
+            "url": "https://uploads.bmdrm.com"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "uploadJobId",
+            "in": "query",
+            "required": true,
+            "description": "The ID returned by [Start an upload](/api-reference/uploads/start-an-upload).",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+            },
+            "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The upload was canceled."
+          },
+          "400": {
+            "description": "The upload's ID is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong."
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Job id is missing."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "API key is not valid"
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request GET \\\n  --url \"https://uploads.bmdrm.com/api/public/fileupload/Clear?uploadJobId=3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10\" \\\n  --header \"API-KEY: YOUR_API_KEY\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const params = new URLSearchParams({\n  uploadJobId: '3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10',\n})\n\nconst response = await fetch(`https://uploads.bmdrm.com/api/public/fileupload/Clear?${params}`, {\n  headers: { 'API-KEY': process.env.BMDRM_API_KEY },\n})\nconsole.log(response.status, await response.text())"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://uploads.bmdrm.com/api/public/fileupload/Clear\",\n    params={\n        \"uploadJobId\": \"3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10\",\n    },\n    headers={\"API-KEY\": os.environ[\"BMDRM_API_KEY\"]},\n)\nprint(response.status_code, response.text)"
+          }
+        ]
+      }
+    },
+    "/api/public/fileupload/CheckApiKey": {
+      "get": {
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "Check an API key",
+        "description": "Tells you whether the key in the `API-KEY` header is valid.",
+        "servers": [
+          {
+            "url": "https://uploads.bmdrm.com"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The key is valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "A confirmation."
+                    }
+                  }
+                },
+                "example": {
+                  "message": "API key is valid."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, wrong, expired or revoked.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "API key is not valid"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Sessions": {
+      "get": {
+        "tags": [
+          "Playback sessions"
+        ],
+        "summary": "Create a web session",
+        "description": "Creates a link for one viewer to play one video in a web page. Create a new session every time a viewer opens a video. See [Create playback sessions](/playback/sessions).",
+        "servers": [
+          {
+            "url": "https://cdn-lb.video-crypt.com"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "in": "query",
+            "required": true,
+            "description": "The ID of the video to play.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+            },
+            "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "description": "Your ID for the viewer. The [watermark](/protection/watermarks) shows it, and it's the ID you [block](/protection/block-viewers). If you leave it out, BMDRM uses a random ID.",
+            "schema": {
+              "type": "string",
+              "example": "student-1042"
+            },
+            "example": "student-1042"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The session was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "urlToEdge": {
+                      "type": "string",
+                      "description": "The playback link. Put it in your iframe's `src`, or send the viewer to it."
+                    }
+                  }
+                },
+                "example": {
+                  "urlToEdge": "https://edge-1.video-crypt.com/player?userId=student-1042&…&signature=…"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`videoId` isn't a valid ID."
+          },
+          "401": {
+            "description": "`Invalid API Key` or `Invalid Signature`: the key is missing, wrong, expired or revoked. `Video not found`: the video isn't in your workspace.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Invalid API Key"
+              }
+            }
+          },
+          "403": {
+            "description": "You [blocked](/protection/block-viewers) this viewer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Why the request was refused."
+                    },
+                    "blockedUntil": {
+                      "type": "string",
+                      "description": "When the block ends.",
+                      "format": "date-time"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Your account is temporarily blocked",
+                  "blockedUntil": "2026-12-25T10:00:00+00:00"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request GET \\\n  --url \"https://cdn-lb.video-crypt.com/api/Sessions?videoId=3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10&userId=student-1042\" \\\n  --header \"API-KEY: YOUR_API_KEY\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const params = new URLSearchParams({\n  videoId: '3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10',\n  userId: 'student-1042',\n})\n\nconst response = await fetch(`https://cdn-lb.video-crypt.com/api/Sessions?${params}`, {\n  headers: { 'API-KEY': process.env.BMDRM_API_KEY },\n})\nconsole.log(response.status, await response.text())"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://cdn-lb.video-crypt.com/api/Sessions\",\n    params={\n        \"videoId\": \"3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10\",\n        \"userId\": \"student-1042\",\n    },\n    headers={\"API-KEY\": os.environ[\"BMDRM_API_KEY\"]},\n)\nprint(response.status_code, response.text)"
+          }
+        ]
+      }
+    },
+    "/api/v2.0/Sessions": {
+      "get": {
+        "tags": [
+          "Playback sessions"
+        ],
+        "summary": "Create a mobile session",
+        "description": "Creates a session for the [Flutter SDK](/integrations/flutter). Return the response to your app unchanged.",
+        "servers": [
+          {
+            "url": "https://cdn-lb.video-crypt.com"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "videoId",
+            "in": "query",
+            "required": true,
+            "description": "The ID of the video to play.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+            },
+            "example": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "description": "Your ID for the viewer. The [watermark](/protection/watermarks) shows it, and it's the ID you [block](/protection/block-viewers). If you leave it out, BMDRM uses a random ID.",
+            "schema": {
+              "type": "string",
+              "example": "student-1042"
+            },
+            "example": "student-1042"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The session was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "edge": {
+                      "type": "string",
+                      "description": "The server that delivers the video."
+                    },
+                    "videoId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "The video's ID."
+                    },
+                    "signature": {
+                      "type": "string",
+                      "description": "The session's signature."
+                    },
+                    "userId": {
+                      "type": "string",
+                      "description": "The viewer's ID."
+                    },
+                    "subscriptionId": {
+                      "type": "string",
+                      "description": "Your subscription's ID."
+                    },
+                    "sessionId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "The session's ID."
+                    },
+                    "nonce": {
+                      "type": "string",
+                      "description": "The session's single-use value."
+                    },
+                    "date": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "When the session was created, in Unix seconds."
+                    }
+                  }
+                },
+                "example": {
+                  "edge": "https://edge-1.video-crypt.com",
+                  "videoId": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10",
+                  "signature": "…",
+                  "userId": "student-1042",
+                  "subscriptionId": "1a5c8e72-9d3b-4f60-b2a7-7e4c0d6f8b19",
+                  "sessionId": "b7d92e15-6f04-4c8b-a3e1-5d0f9c2a8e47",
+                  "nonce": "…",
+                  "date": 1798452000
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`videoId` isn't a valid ID."
+          },
+          "401": {
+            "description": "`Invalid API Key` or `Invalid Signature`: the key is missing, wrong, expired or revoked. `Video not found`: the video isn't in your workspace.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Invalid API Key"
+              }
+            }
+          },
+          "403": {
+            "description": "You [blocked](/protection/block-viewers) this viewer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "Why the request was refused."
+                    },
+                    "blockedUntil": {
+                      "type": "string",
+                      "description": "When the block ends.",
+                      "format": "date-time"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "Your account is temporarily blocked",
+                  "blockedUntil": "2026-12-25T10:00:00+00:00"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request GET \\\n  --url \"https://cdn-lb.video-crypt.com/api/v2.0/Sessions?videoId=3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10&userId=student-1042\" \\\n  --header \"API-KEY: YOUR_API_KEY\""
+          },
+          {
+            "lang": "javascript",
+            "label": "JavaScript",
+            "source": "const params = new URLSearchParams({\n  videoId: '3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10',\n  userId: 'student-1042',\n})\n\nconst response = await fetch(`https://cdn-lb.video-crypt.com/api/v2.0/Sessions?${params}`, {\n  headers: { 'API-KEY': process.env.BMDRM_API_KEY },\n})\nconsole.log(response.status, await response.text())"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\nimport requests\n\nresponse = requests.get(\n    \"https://cdn-lb.video-crypt.com/api/v2.0/Sessions\",\n    params={\n        \"videoId\": \"3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10\",\n        \"userId\": \"student-1042\",\n    },\n    headers={\"API-KEY\": os.environ[\"BMDRM_API_KEY\"]},\n)\nprint(response.status_code, response.text)"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "API-KEY",
+        "description": "Your [API key](/get-started/api-keys)."
+      }
+    },
+    "schemas": {
+      "Tag": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The tag's ID."
+          },
+          "label": {
+            "type": "string",
+            "description": "The tag's label."
+          },
+          "color": {
+            "type": "string",
+            "description": "The tag's color, in hexadecimal."
+          }
+        }
+      },
+      "Video": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The video's ID."
+          },
+          "status": {
+            "type": "string",
+            "description": "The video's [state](/encoding/states). It can be played when it's `Ready`.",
+            "enum": [
+              "Uploading",
+              "Pending",
+              "Processing",
+              "Ready",
+              "Failed",
+              "Scanning",
+              "ScanFailed"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "The title."
+          },
+          "description": {
+            "type": "string",
+            "description": "The description."
+          },
+          "duration": {
+            "type": "string",
+            "description": "The duration, as `hh:mm:ss`."
+          },
+          "progress": {
+            "type": "integer",
+            "description": "Encoding progress, from 0 to 100."
+          },
+          "views": {
+            "type": "integer",
+            "description": "How many times the video was viewed."
+          },
+          "thumbnail": {
+            "type": "string",
+            "description": "The thumbnail's URL."
+          },
+          "date": {
+            "type": "string",
+            "description": "When the video was added, in UTC.",
+            "format": "date-time"
+          },
+          "collectionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The collection the video is in, or `null` when it's in none."
+          },
+          "tags": {
+            "type": "array",
+            "description": "The video's tags.",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            }
+          }
+        }
+      },
+      "VideoDetails": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The video's ID."
+          },
+          "status": {
+            "type": "string",
+            "description": "The video's [state](/encoding/states). It can be played when it's `Ready`.",
+            "enum": [
+              "Uploading",
+              "Pending",
+              "Processing",
+              "Ready",
+              "Failed",
+              "Scanning",
+              "ScanFailed"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "The title."
+          },
+          "description": {
+            "type": "string",
+            "description": "The description."
+          },
+          "duration": {
+            "type": "string",
+            "description": "The duration, as `hh:mm:ss`."
+          },
+          "progress": {
+            "type": "integer",
+            "description": "Encoding progress, from 0 to 100."
+          },
+          "views": {
+            "type": "integer",
+            "description": "How many times the video was viewed."
+          },
+          "thumbnail": {
+            "type": "string",
+            "description": "The thumbnail's URL."
+          },
+          "date": {
+            "type": "string",
+            "description": "When the video was added, in UTC.",
+            "format": "date-time"
+          },
+          "collectionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The collection the video is in, or `null` when it's in none."
+          },
+          "tags": {
+            "type": "array",
+            "description": "The video's tags.",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            }
+          },
+          "probe": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Technical details of the original file, as reported by `ffprobe`: its `format` and its `streams`. `null` until the file has been read.",
+            "additionalProperties": true
+          }
+        }
+      },
+      "Collection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The collection's ID."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The description, or `null`."
+          },
+          "parentId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The collection it's in, or `null` at the top level."
+          },
+          "videoCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "How many videos are directly in the collection. Filled only by [List collections](/api-reference/collections/list-collections) with `includeVideoCounts=true`."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the collection was created, in UTC.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When it was last changed, in UTC, or `null`.",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

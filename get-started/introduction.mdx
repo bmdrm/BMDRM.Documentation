@@ -1,0 +1,70 @@
+---
+title: "Introduction"
+description: "Host, encrypt and play your videos with DRM protection."
+---
+
+BMDRM stores your videos, encrypts them with DRM and plays them in a protected player on your website or in your app. It is built for course platforms, membership sites and companies that share private video.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/get-started/quickstart">
+    Upload and embed your first protected video.
+  </Card>
+  <Card title="API reference" icon="code" href="/api-reference/introduction">
+    Manage videos and create playback sessions from your server.
+  </Card>
+</CardGroup>
+
+## How it works
+
+1. **Upload your videos** from the dashboard, from a link, from cloud storage or with the API.
+2. **BMDRM encodes and encrypts them** for adaptive streaming, with Widevine, FairPlay and PlayReady.
+3. **Your server creates a playback session** for each viewer.
+4. **The viewer watches in the BMDRM player**, on your website or in your app.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Uploads and imports" icon="cloud-arrow-up" href="/videos/upload">
+    Upload from your computer or a link, or import from Amazon S3, FTP, Google Drive, OneDrive and Dropbox.
+  </Card>
+  <Card title="Adaptive streaming" icon="signal" href="/encoding/overview">
+    Each video plays in several qualities, up to 4K, and the player picks the best one for the viewer's connection.
+  </Card>
+  <Card title="Multi-DRM" icon="lock" href="/protection/drm">
+    Widevine, FairPlay and PlayReady protect playback in browsers and mobile apps.
+  </Card>
+  <Card title="Single-use playback links" icon="link" href="/protection/sessions">
+    Each viewer gets their own playback link. It works once and expires after a set time.
+  </Card>
+  <Card title="Website and country rules" icon="globe" href="/protection/allowed-websites">
+    Choose which websites can embed your videos and in which countries they play.
+  </Card>
+  <Card title="Watermarks" icon="droplet" href="/protection/watermarks">
+    Show the viewer's ID, IP address or the date over the video, in a fixed spot or moving.
+  </Card>
+  <Card title="Device limit" icon="laptop-mobile" href="/protection/sessions#device-limit">
+    BMDRM limits how many devices a viewer can stream on at once, which stops account sharing.
+  </Card>
+  <Card title="Viewer blocking" icon="user-slash" href="/protection/block-viewers">
+    Stop a viewer from watching until a date you choose.
+  </Card>
+  <Card title="Custom player" icon="palette" href="/playback/players">
+    Match the player to your brand and choose which controls it shows.
+  </Card>
+  <Card title="Team and roles" icon="users" href="/account/team">
+    Invite your team and choose what each member can do.
+  </Card>
+</CardGroup>
+
+## Build with BMDRM
+
+Your server creates playback sessions with an [API key](/get-started/api-keys). Then play the video where your viewers are:
+
+| Where | What to use |
+| --- | --- |
+| Website | [Embed the player](/playback/embed) in your page. |
+| Mobile app | The [Flutter SDK](/integrations/flutter) for Android and iOS. |
+| WordPress | The [BMDRM plugin for WordPress](/integrations/wordpress). |
+| Moodle | The [BMDRM plugin for Moodle](/integrations/moodle). |
+
+To upload and organize videos from your own systems, use the [API](/api-reference/introduction). To upload many large files at once from your computer, use the [desktop app](/integrations/desktop-app).

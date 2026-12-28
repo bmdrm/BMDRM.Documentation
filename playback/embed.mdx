@@ -1,0 +1,65 @@
+---
+title: "Embed videos on your site"
+description: "Show a protected video on your website in an iframe."
+---
+
+Each viewer needs their own playback link. To embed a video on your site:
+
+1. A viewer opens a page on your site.
+2. Your server creates a playback session for that viewer and video. See [Create playback sessions](/playback/sessions).
+3. Your page puts the session's link in an iframe.
+
+Playback links are single-use and expire after a set time, so create a new one every time the page loads.
+
+## Embed code
+
+Put the playback link in `src`:
+
+```html
+<div style="position: relative; padding-top: 56.25%">
+  <iframe
+    src="PLAYBACK_LINK"
+    loading="lazy"
+    style="border: none; position: absolute; top: 0; width: 100%; height: 100%"
+    allow="accelerometer; gyroscope; encrypted-media"
+    allowfullscreen
+  ></iframe>
+</div>
+```
+
+- `encrypted-media` in `allow` is required: without it, the browser refuses to play protected video.
+- `allowfullscreen` lets viewers go fullscreen.
+- The wrapper keeps the player at 16:9 at any width. For a fixed size, drop the wrapper and give the iframe a `width` and `height`.
+
+To play, pause or follow the video from your page, see [Control the player with JavaScript](/playback/player-api).
+
+## Copy the code from the dashboard
+
+To test a video or check the code, copy it from the dashboard:
+
+1. On the video's card, open the **⋮** menu and select **Embed**. On the video's page, select **Embed**.
+2. Under **Embed code**, select **Copy**.
+
+<Frame>
+  <img src="/images/quickstart/embed-code.png" alt="The Embed code section of the Embed video dialog, with its Copy button" />
+</Frame>
+
+The link in this code plays once. Select **New link** for another one. Turn off **Responsive** for a fixed 640 × 360 player.
+
+The dialog also shows the **Video ID**, which your server sends to create sessions, and the **Thumbnail URL**, the image to show for the video on your site.
+
+## Share a direct play link
+
+A direct play link opens the video in the BMDRM player, as a page of its own. Use it to send a video to one person without a website.
+
+In the **Embed video** dialog, copy the **Direct play link**. It plays once, so send each link to one person, and select **New link** for the next.
+
+<Frame>
+  <img src="/images/quickstart/play-link.png" alt="The Direct play link field with its Copy button" style={{ maxWidth: "420px" }} />
+</Frame>
+
+The links your server creates open as a page too: send a viewer to `urlToEdge` instead of embedding it.
+
+## Who can embed videos
+
+The **Embed** button needs the **Generate playback links** permission. See [Roles and permissions](/account/roles).

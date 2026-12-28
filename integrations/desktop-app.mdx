@@ -1,0 +1,65 @@
+---
+title: "Desktop app"
+description: "Upload large batches of videos and manage your library from your computer."
+---
+
+BMDRM Desktop uploads up to 16 videos at the same time. You can also search, organize and share your library from it.
+
+## Download
+
+| System | Download | Requires |
+| --- | --- | --- |
+| Windows | [Bmdrm-Windows.exe](https://downloads.bmdrm.com/desktop/latest/Bmdrm-Windows.exe) | Windows 10 or 11, 64-bit |
+| macOS | [Bmdrm-macOS.dmg](https://downloads.bmdrm.com/desktop/latest/Bmdrm-macOS.dmg) | macOS 14 or later, Intel or Apple silicon |
+| Linux | [Bmdrm-Linux](https://downloads.bmdrm.com/desktop/latest/Bmdrm-Linux) | Ubuntu 20.04 or later |
+
+- **Windows:** run the file. It doesn't need administrator rights.
+- **macOS:** open the file and drag **Bmdrm** to **Applications**.
+- **Linux:** make the file executable, then run it:
+
+```bash
+chmod +x Bmdrm-Linux && ./Bmdrm-Linux
+```
+
+When a new version is available, the app offers it at startup.
+
+## Sign in
+
+Sign in with your BMDRM email and password. If you use [two-factor authentication](/account/security), enter a code from your authenticator app or a recovery code. **Remember me for 30 days** keeps you signed in.
+
+If you were just invited to a workspace, sign in to the [dashboard](https://dash.bmdrm.com) first to replace your temporary password.
+
+## Upload videos
+
+1. In the sidebar, select **Upload Videos**.
+2. Drop your files, or click the area to select them. You can drop MP4, MOV, MKV and AVI files; for another [supported format](/encoding/supported-files), click to select it.
+3. Optionally, enter a **Description**. It applies to every video in the batch.
+4. Under **Max Parallel Uploads**, choose how many files upload at the same time, from 1 to 16.
+5. Select **Upload Videos**.
+
+<Frame>
+  <img src="/images/integrations/desktop-upload.png" alt="The Upload Videos page with five files, one uploaded and the others in progress" />
+</Frame>
+
+Keep the app open until every file reaches 100%. Your videos are then [processed](/encoding/states) like any upload.
+
+On an unstable connection, choose a smaller **Chunk Size** under **Settings**. On a fast one, a larger size can speed up uploads.
+
+## Manage your library
+
+<Frame>
+  <img src="/images/integrations/desktop-videos.png" alt="The Videos page of the desktop app, with collections and videos in a grid" />
+</Frame>
+
+Select **Videos** to:
+
+- Search by title, ID or tag, and filter by status.
+- Create collections, and move videos into them. See [Collections](/videos/collections).
+- Select several videos to move or delete them together.
+- Open a video to edit its title, description and thumbnail, or to copy a play link.
+
+Changes show in the dashboard too. What you can do depends on your [role](/account/roles).
+
+## Get help
+
+If something goes wrong, go to **Settings** › **Diagnostics** and select **Open Log Folder**. Send the log files to [contact@bmdrm.com](mailto:contact@bmdrm.com) with a description of the problem.

@@ -1,0 +1,73 @@
+---
+title: "Roles and permissions"
+description: "Decide what each member of your team can see and do."
+---
+
+A role is a set of permissions, and each member has one role. Start from the built-in roles or create your own.
+
+## Built-in roles
+
+| Role | What it's for | Permissions |
+| --- | --- | --- |
+| **Owner** | The account that created the workspace | All |
+| **Admin** | Running the workspace | All |
+| **Video manager** | Managing the library | View, upload and manage videos, manage collections, generate playback links |
+| **Uploader** | Adding videos | View and upload videos |
+| **Developer** | Integrating BMDRM | View videos, generate playback links, view and manage API keys, manage players, watermarks and playback security |
+| **Analyst** | Following results | View videos and analytics |
+| **Billing** | Paying and invoices | View and manage billing |
+| **Viewer** | Watching the library | View videos |
+
+You can edit or delete any of them except **Owner**, which always has every permission and can't be given to someone else.
+
+## Create a role
+
+1. Go to **Settings** › **Team** › **Roles** and select **New role**.
+2. Enter a **Role name**.
+3. Choose at least one permission. **Select all** adds every permission of a group.
+4. Select **Create role**.
+
+<Frame>
+  <img src="/images/account/new-role.png" alt="The New role dialog for a Video editor role, with video permissions and Generate playback links selected" style={{ maxWidth: "620px" }} />
+</Frame>
+
+To change a role, open the **⋮** menu on its card and select **Edit role**. The change applies right away to everyone who has it. Before you delete a role, give its members another one.
+
+You can only give permissions that you have yourself.
+
+## Permissions
+
+| Permission | Allows |
+| --- | --- |
+| **Videos** | |
+| View videos | Browse the library and open video details. |
+| Upload videos | Upload from files, links or connected storage. |
+| Manage videos | Edit, tag, move and delete videos, and change thumbnails. |
+| Manage collections | Create, rename, move and delete collections. |
+| **Playback** | |
+| Generate playback links | Preview videos and create embed codes and direct play links. |
+| Manage playback security | Set the allowed websites, countries, default watermark and player in use. |
+| **API keys** | |
+| View API keys | See the list of keys. |
+| Manage API keys | Create, regenerate and revoke keys. |
+| **Customization** | |
+| Manage players | Create, edit and delete players, and choose the one in use. |
+| Manage watermarks | Create, edit and delete watermarks. |
+| Manage account settings | Change the [organization settings](/account/settings). |
+| **Connectors** | |
+| Manage connectors | Connect and disconnect storage: S3, FTP, Google Drive, OneDrive and Dropbox. |
+| **Analytics** | |
+| View analytics | See statistics and audience data. |
+| Manage viewers | Block and unblock viewers. |
+| **Billing** | |
+| View billing | See the plan, invoices, transactions and billing details. |
+| Manage billing | Buy plans and extra capacity, pay invoices and edit billing details. |
+| **Team** | |
+| Manage members | Invite, disable and remove members, and change their role. |
+| Manage roles | Create, edit and delete roles. |
+
+These permissions are for people who use the dashboard. Your server uses an [API key](/get-started/api-keys) instead.
+
+## Who can manage roles
+
+Creating, editing and deleting roles needs the **Manage roles** permission.

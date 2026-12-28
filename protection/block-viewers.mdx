@@ -1,0 +1,40 @@
+---
+title: "Block viewers"
+description: "Stop a viewer from watching until a date you choose."
+---
+
+Block a viewer when you find their ID in a leaked recording, or when they share their account. The block covers every video in your workspace.
+
+## Block a viewer
+
+1. In the sidebar, select **Audience** and go to **Blocked viewers**.
+2. Select **Block a viewer**.
+3. Enter the **Viewer ID**: the `userId` you send when you [create sessions](/playback/sessions). It must match exactly, including upper and lower case.
+4. Under **Block for**, choose **24 hours**, **7 days**, **30 days** or **Custom** for your own end date.
+5. Select **Block viewer**.
+
+<Frame>
+  <img src="/images/protection/block-viewer.png" alt="The Block a viewer dialog with a viewer ID and 7 days selected" style={{ maxWidth: "440px" }} />
+</Frame>
+
+You can also open a viewer from the **Viewers** table and select **Block viewer** on their page.
+
+## What happens to the viewer
+
+Within about a minute, the video they're watching stops and they can't start another. Until the block ends, your server gets `403` when it creates a session for them, with the end date in `blockedUntil`. Use it to show your own message. See [Errors](/playback/sessions#errors).
+
+The block ends by itself on the date you chose.
+
+## Unblock a viewer
+
+<Frame>
+  <img src="/images/protection/blocked-viewers.png" alt="The Blocked viewers table with two blocked viewers and an Unblock button on each row" />
+</Frame>
+
+Under **Blocked viewers**, select **Unblock** on the viewer's row. To change the end date instead, block the same viewer ID again: the new date replaces the old one.
+
+**Active** shows the blocks still running. **All** adds the ones that have ended.
+
+## Who can block viewers
+
+Blocking and unblocking need the **Manage viewers** permission. See [Roles and permissions](/account/roles).

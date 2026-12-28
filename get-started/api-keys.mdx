@@ -1,0 +1,66 @@
+---
+title: "API keys"
+description: "Create, use, regenerate and revoke the keys your servers use to call the BMDRM API."
+---
+
+Your servers use an API key to call the BMDRM API: to create playback sessions, upload videos and manage your library. A key works for your whole workspace.
+
+<Warning>
+  Keep API keys on your servers. Anyone who has a key can use your workspace through the API, so never put one in a web page or a mobile app.
+</Warning>
+
+## Create a key
+
+1. In the sidebar, select **Settings**, then open the **API keys** tab.
+2. Select **Create key**.
+3. Enter a **Name**, add a **Description** if you like, and choose when the key **Expires**.
+    <Frame>
+      <img src="/images/get-started/create-api-key.png" alt="The Create API key dialog with a name, a description and an expiry of 1 year" />
+    </Frame>
+4. Select **Create key**, then **Copy** the key and store it somewhere safe.
+    <Frame>
+      <img src="/images/get-started/api-key-created.png" alt="The Your new API key dialog showing the key with a Copy button" />
+    </Frame>
+
+The full key is shown only once. If you lose it, [regenerate the key](#regenerate-a-key).
+
+## Use a key
+
+Send the key in the `API-KEY` header of every request:
+
+```bash
+curl "https://cdn-lb.video-crypt.com/api/Sessions" \
+  -G -d videoId=VIDEO_ID -d userId=VIEWER_ID \
+  -H "API-KEY: YOUR_API_KEY"
+```
+
+## Manage your keys
+
+The **API keys** tab lists your keys with the last characters of each key, its status and when it was last used. To see expired and revoked keys too, set **Show keys** to **All**.
+
+<Frame>
+  <img src="/images/get-started/api-keys-list.png" alt="The list of API keys with their status, creation date and last use" />
+</Frame>
+
+### Regenerate a key
+
+Regenerate a key when it may have leaked, or to replace it on a schedule.
+
+1. On the key's row, open the **⋮** menu and select **Regenerate**.
+2. Under **Keep the old key working for**, choose how long both keys work, so you have time to update your servers.
+    <Frame>
+      <img src="/images/get-started/regenerate-api-key.png" alt="The Regenerate dialog with Keep the old key working for set to 24 hours" />
+    </Frame>
+3. Select **Regenerate key**, then copy the new key.
+
+### Revoke a key
+
+On the key's row, open the **⋮** menu, select **Revoke**, then **Revoke key**. Anything still using the key stops working, and you can't undo this.
+
+<Note>
+  The API refuses a revoked key immediately. Video delivery can keep accepting a key that is in active use for up to 30 minutes.
+</Note>
+
+## Who can manage keys
+
+To see keys, a team member needs the **View API keys** permission. To create, regenerate or revoke them, they need **Manage API keys**. The Owner, Admin and Developer roles have both. See [Roles and permissions](/account/roles).

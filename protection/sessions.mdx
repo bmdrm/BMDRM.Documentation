@@ -1,0 +1,24 @@
+---
+title: "Session security"
+description: "How playback links and the device limit stop viewers from sharing access."
+---
+
+A video plays only through a playback session, which your server [creates](/playback/sessions) for one viewer and one video. A video's ID alone doesn't play anything.
+
+## Playback links
+
+- **Single-use.** Once a link has started a video, it can't start it again. A copied link is no use after the viewer has opened it.
+- **Expiring.** A link that isn't opened stops working after a set time.
+- **Signed.** The link's signature covers the viewer, the video and the session. If anyone changes the viewer ID or the video ID in the link, it stops working.
+
+Create the session when the viewer opens the page, after your site has checked that they may watch. Keep your API key on your server: anyone who has it can create links to your videos.
+
+## Device limit
+
+BMDRM limits how many devices a viewer can stream on at once. When a viewer goes over the limit, the oldest session stops, and its player shows **Playback stopped on this device**.
+
+The limit follows the viewer ID, so:
+
+- **Send the same ID** for a viewer every time, on every device.
+- **Send a different ID** for each viewer. If two viewers share an ID, one stops the other.
+- **Don't leave the ID out.** Without `userId`, each session gets a random ID, and the limit can't recognize the viewer.

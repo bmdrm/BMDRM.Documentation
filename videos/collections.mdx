@@ -1,0 +1,50 @@
+---
+title: "Collections"
+description: "Group your videos into collections and sub-collections."
+---
+
+Collections group your videos, like folders. A collection can contain sub-collections, and a video belongs to one collection at most.
+
+## Create a collection
+
+1. In the sidebar, select **Videos**.
+2. Next to **Collections**, select **New collection**.
+3. Enter a **Name** and, if you like, a **Description**.
+    <Frame>
+      <img src="/images/videos/new-collection.png" alt="The New collection dialog with a name and a description" />
+    </Frame>
+4. Select **Create collection**.
+
+Two collections in the same place can't have the same name.
+
+To create a collection inside another, select **⋮** on the collection, then **New sub-collection**.
+
+## Add videos to a collection
+
+- On a video card, select **Add to collection**.
+- Select several videos, then **Move to collection**.
+- On a video's **⋮** menu, in the library or on its details page, select **Move to collection**.
+- When you [upload from your computer](/videos/upload), choose a **Collection**.
+- With the API, send the collection ID when you [start an upload](/videos/upload-api).
+
+## Manage a collection
+
+Select **⋮** on a collection:
+
+<Frame>
+  <img src="/images/videos/collection-menu.png" alt="The collection menu with Copy ID, New sub-collection, Rename, Move and Delete" style={{ maxWidth: '420px' }} />
+</Frame>
+
+- **Copy ID**: copy the collection ID, for the API.
+- **New sub-collection**: create a collection inside this one.
+- **Rename**: change the name and description.
+- **Move**: move the collection inside another one, or back to the top level.
+- **Delete**: delete the collection.
+
+## Delete a collection
+
+Deleting a collection also deletes its sub-collections. The videos in them are not deleted: they move to **Unorganized**.
+
+## Who can manage collections
+
+Creating, renaming, moving and deleting collections needs the **Manage collections** permission. Moving videos between collections needs **Manage videos**. See [Roles and permissions](/account/roles).

@@ -1,0 +1,135 @@
+---
+title: "Control the player with JavaScript"
+description: "Play, pause and seek from your page, and react to what the viewer does."
+---
+
+The embedded player and your page talk through the browser's [`postMessage`](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage). Your page sends **commands** to the iframe, and the player sends **events** back. Every message is an object with a `type`.
+
+There is no script to install. Start from the [embed code](/playback/embed#embed-code) and give the iframe an `id`.
+
+## Quick example
+
+This page marks a lesson as complete when the video ends, and has its own pause button:
+
+```html
+<iframe
+  id="player"
+  src="PLAYBACK_LINK"
+  width="640"
+  height="360"
+  style="border: none"
+  allow="accelerometer; gyroscope; encrypted-media"
+  allowfullscreen
+></iframe>
+<button id="pause">Pause</button>
+
+<script>
+  const player = document.getElementById('player')
+
+  function send(type, fields = {}) {
+    player.contentWindow.postMessage({ type, ...fields }, new URL(player.src).origin)
+  }
+
+  window.addEventListener('message', event => {
+    if (event.source !== player.contentWindow) return
+
+    if (event.data.type === 'ended') {
+      markLessonComplete() // Your own function
+    }
+  })
+
+  document.getElementById('pause').addEventListener('click', () => send('pause'))
+</script>
+```
+
+The `event.source` check ignores messages from anything other than this player. If your page has several players, it also tells you which one sent the event.
+
+## Commands
+
+Wait for the `ready` event before you send the first command. The player accepts commands only from the page that contains its iframe.
+
+| Command | Fields | What it does |
+| --- | --- | --- |
+| `play` | | Plays the video. |
+| `pause` | | Pauses the video. |
+| `seek` | `time`, in seconds | Goes to that time. A time past the end goes to the end. |
+| `getCurrentTime` | | Asks for the current time. The player answers with `currentTime`. |
+| `getDuration` | | Asks for the video's length. The player answers with `duration`. |
+| `getProgress` | | Asks for the time, the length and what has loaded. The player answers with `progress`. |
+
+```js
+send('seek', { time: 90 })
+```
+
+<Note>
+  Browsers don't let a page start a video with sound before the viewer has interacted with it. Let viewers start the video with the player's own play button. After that, `play` and `pause` work from your page.
+</Note>
+
+## Events
+
+Times are in seconds.
+
+| Event | Fields | When |
+| --- | --- | --- |
+| `ready` | `currentTime`, `duration` | The video has loaded and can take commands. |
+| `playing` | `currentTime` | Playback starts or resumes. |
+| `paused` | `currentTime` | Playback pauses, including at the end of the video. |
+| `timeupdate` | `currentTime`, `duration` | Several times a second during playback, and after a seek. |
+| `seeked` | `currentTime`, `duration` | The viewer or your page has moved to another time. |
+| `buffering` | `isBuffering` | `true` when playback waits for data, `false` when it continues. |
+| `ended` | `currentTime`, `duration` | The video reaches its end. |
+| `error` | `reason`, `error`, `code` | The video can't play. See [Errors](#errors). |
+
+These answer a command:
+
+| Event | Fields |
+| --- | --- |
+| `currentTime` | `currentTime` |
+| `duration` | `duration` |
+| `progress` | `currentTime`, `duration` and `buffered`: the `start` and `end` of the first loaded part, or `null` |
+
+<Note>
+  `ended` is also sent when a viewer drags the progress bar to the end. If your lessons require watching the whole video, add up the time between `timeupdate` events instead.
+</Note>
+
+## Resume where the viewer stopped
+
+Save the time during playback, and seek to it the next time the video loads. This example uses the `player` and `send` from the [quick example](#quick-example) and saves the time in the viewer's browser:
+
+```js
+const storageKey = 'lesson-42-time'
+
+window.addEventListener('message', event => {
+  if (event.source !== player.contentWindow) return
+
+  const { type, currentTime } = event.data
+
+  if (type === 'ready') {
+    const savedTime = Number(localStorage.getItem(storageKey))
+    if (savedTime > 0) send('seek', { time: savedTime })
+  }
+
+  if (type === 'timeupdate') localStorage.setItem(storageKey, currentTime)
+  if (type === 'ended') localStorage.removeItem(storageKey)
+})
+```
+
+To resume on any device, save the time on your server instead. Send it every 10 seconds or so, not on every `timeupdate`.
+
+## Errors
+
+The player already shows the viewer a message. Use `error` to log the problem or to offer a way forward on your page:
+
+| `reason` | Cause |
+| --- | --- |
+| `network` | The player can't reach the video, usually because the viewer's internet connection dropped. |
+| `unavailable` | The video is still processing, or it was deleted. |
+| `accessExpired` | The playback session ended. |
+| `sessionEnded` | The viewer started watching on another device. |
+| `countryBlocked` | Your [country rules](/protection/allowed-websites#countries) don't allow the viewer's country. The player shows a short notice video and sends no other events. |
+| `unsupported` | The browser can't play protected video. |
+| `unexpected` | Anything else. |
+
+`error` is the title the viewer sees, and `code` is the code to give support, or `null`.
+
+A player doesn't recover after an `error`. To play the video again after any reason but `countryBlocked`, [create a new session](/playback/sessions) and put the new link in the iframe's `src`. After `sessionEnded`, do it only when the viewer asks: a new session stops the one on their other device.

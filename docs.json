@@ -12,50 +12,165 @@
     "dark": "/images/dark.png"
   },
   "navigation": {
-    "groups": [
+    "tabs": [
       {
-        "group": "BMDRM",
-        "pages": [
-          "introduction",
-          "quickstart",
-          "authentication",
-          "faq"
-        ]
-      },
-      {
-        "group": "Features",
-        "pages": [
+        "tab": "Guides",
+        "groups": [
           {
-            "group": "Encoding",
+            "group": "Get started",
             "pages": [
-              "encoding/standard-encoding",
-              "encoding/adaptive-bitrate-streaming"
-            ]
-          }
-        ]
-      },
-      {
-        "group": "Manage Videos",
-        "pages": [
-          {
-            "group": "Upload",
-            "pages": [
-              "upload/multipart"
+              "get-started/introduction",
+              "get-started/quickstart",
+              "get-started/api-keys",
+              "get-started/pricing"
             ]
           },
           {
-            "group": "Streaming",
+            "group": "Manage videos",
             "pages": [
-              "session-creation",
-              "player-integration"
+              "videos/library",
+              "videos/details",
+              "videos/collections",
+              "videos/tags",
+              "videos/edit-api",
+              {
+                "group": "Upload",
+                "pages": [
+                  "videos/upload",
+                  "videos/upload-from-url",
+                  "videos/upload-api"
+                ]
+              },
+              {
+                "group": "Import",
+                "pages": [
+                  "videos/import",
+                  "videos/import-s3",
+                  "videos/import-ftp",
+                  "videos/import-google-drive",
+                  "videos/import-onedrive",
+                  "videos/import-dropbox"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Encoding",
+            "pages": [
+              "encoding/overview",
+              "encoding/states",
+              "encoding/supported-files"
+            ]
+          },
+          {
+            "group": "Playback",
+            "pages": [
+              "playback/embed",
+              "playback/sessions",
+              "playback/players",
+              "playback/player-api"
+            ]
+          },
+          {
+            "group": "Protection",
+            "pages": [
+              "protection/overview",
+              "protection/drm",
+              "protection/sessions",
+              "protection/watermarks",
+              "protection/allowed-websites",
+              "protection/block-viewers"
+            ]
+          },
+          {
+            "group": "Account",
+            "pages": [
+              "account/team",
+              "account/roles",
+              "account/billing",
+              "account/settings",
+              "account/security"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": [
+              "integrations/overview",
+              "integrations/wordpress",
+              "integrations/moodle",
+              "integrations/flutter",
+              "integrations/desktop-app"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "help/faq",
+              "help/troubleshooting",
+              "changelog"
             ]
           }
         ]
       },
       {
-        "group": "Accounts",
-        "pages": [
-          "accounts/appearance"
+        "tab": "API reference",
+        "groups": [
+          {
+            "group": "API reference",
+            "pages": [
+              "api-reference/introduction"
+            ]
+          },
+          {
+            "group": "Videos",
+            "openapi": "api-reference/openapi.json",
+            "pages": [
+              "GET /api/PublicVideos",
+              "GET /api/PublicVideos/{id}",
+              "PUT /api/PublicVideos/{id}",
+              "DELETE /api/PublicVideos/{id}",
+              "POST /api/PublicVideos/{id}/thumbnail",
+              "GET /api/PublicVideos/pre-signed-url/{id}"
+            ]
+          },
+          {
+            "group": "Collections",
+            "openapi": "api-reference/openapi.json",
+            "pages": [
+              "GET /api/PublicCollections",
+              "POST /api/PublicCollections",
+              "GET /api/PublicCollections/{id}",
+              "PUT /api/PublicCollections/{id}",
+              "DELETE /api/PublicCollections/{id}",
+              "PUT /api/PublicCollections/{id}/move"
+            ]
+          },
+          {
+            "group": "Tags",
+            "openapi": "api-reference/openapi.json",
+            "pages": [
+              "GET /api/PublicTags"
+            ]
+          },
+          {
+            "group": "Uploads",
+            "openapi": "api-reference/openapi.json",
+            "pages": [
+              "POST /api/public/fileupload/Init",
+              "POST /api/public/fileupload/Upload",
+              "GET /api/public/fileupload/State",
+              "GET /api/public/fileupload/Clear",
+              "GET /api/public/fileupload/CheckApiKey"
+            ]
+          },
+          {
+            "group": "Playback sessions",
+            "openapi": "api-reference/openapi.json",
+            "pages": [
+              "GET /api/Sessions",
+              "GET /api/v2.0/Sessions"
+            ]
+          }
         ]
       }
     ]
@@ -75,7 +190,7 @@
     "primary": {
       "type": "button",
       "label": "Get Started",
-      "href": "https://dev.bmdrm.com/en/register"
+      "href": "https://dash.bmdrm.com/en/register"
     }
   },
   "contextual": {
@@ -94,5 +209,80 @@
   },
   "metadata": {
     "timestamp": true
-  }
+  },
+  "api": {
+    "playground": {
+      "display": "simple"
+    },
+    "examples": {
+      "languages": [
+        "curl",
+        "javascript",
+        "python"
+      ],
+      "defaults": "required"
+    }
+  },
+  "redirects": [
+    {
+      "source": "/index",
+      "destination": "/get-started/introduction"
+    },
+    {
+      "source": "/introduction",
+      "destination": "/get-started/introduction"
+    },
+    {
+      "source": "/quickstart",
+      "destination": "/get-started/quickstart"
+    },
+    {
+      "source": "/authentication",
+      "destination": "/get-started/api-keys"
+    },
+    {
+      "source": "/faq",
+      "destination": "/help/faq"
+    },
+    {
+      "source": "/session-creation",
+      "destination": "/playback/sessions"
+    },
+    {
+      "source": "/player-integration",
+      "destination": "/playback/embed"
+    },
+    {
+      "source": "/upload/multipart",
+      "destination": "/videos/upload-api"
+    },
+    {
+      "source": "/encoding/standard-encoding",
+      "destination": "/encoding/overview"
+    },
+    {
+      "source": "/encoding/adaptive-bitrate-streaming",
+      "destination": "/encoding/overview"
+    },
+    {
+      "source": "/accounts/appearance",
+      "destination": "/account/settings"
+    },
+    {
+      "source": "/accounts/account-settings",
+      "destination": "/account/security"
+    },
+    {
+      "source": "/accounts/billing",
+      "destination": "/account/billing"
+    },
+    {
+      "source": "/accounts/team-management",
+      "destination": "/account/team"
+    },
+    {
+      "source": "/products/stream",
+      "destination": "/get-started/introduction"
+    }
+  ]
 }

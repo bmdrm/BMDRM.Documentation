@@ -1,0 +1,108 @@
+---
+title: "Edit videos with the API"
+description: "Change a video's title, description, collection, tags and thumbnail from your servers."
+---
+
+## What you'll need
+
+- An [API key](/get-started/api-keys). Send it in the `API-KEY` header of every request.
+- The video's ID. The [upload API](/videos/upload-api) returns it, and you can copy it from the video's card in your [library](/videos/library).
+
+All requests go to:
+
+```text
+https://app.bmdrm.com/api
+```
+
+## Get a video
+
+```bash
+curl "https://app.bmdrm.com/api/PublicVideos/VIDEO_ID" \
+  -H "API-KEY: YOUR_API_KEY"
+```
+
+The response includes the video's current values:
+
+```json
+{
+  "id": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10",
+  "status": "Ready",
+  "title": "Lighting for interviews",
+  "description": "Key, fill and back light for a seated interview.",
+  "duration": "00:14:36",
+  "collectionId": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73",
+  "tags": [
+    { "id": "c2a7f4e9-1b3d-4e8a-a6f2-9d5c7b1e3f08", "label": "Intermediate", "color": "#FFB400" }
+  ]
+}
+```
+
+## Edit a video
+
+`PUT /PublicVideos/{id}` sets the title, description, collection and tags in one request. Send all four fields. To keep a value, send the one from [Get a video](#get-a-video).
+
+```bash
+curl -X PUT "https://app.bmdrm.com/api/PublicVideos/VIDEO_ID" \
+  -H "API-KEY: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Lighting for interviews",
+    "description": "Key, fill and back light for a seated interview.",
+    "collectionId": "8b6e2a41-5c3d-4f7a-9e10-6d2b8c4f1a73",
+    "tagIds": ["c2a7f4e9-1b3d-4e8a-a6f2-9d5c7b1e3f08"]
+  }'
+```
+
+| Field | Description |
+| --- | --- |
+| `title` | The title. It can't be empty. |
+| `description` | The description, or `null` for none. |
+| `collectionId` | The [collection](/videos/collections) to put the video in, or `null` to take it out of its collection. Use **Copy ID** on the collection to get it. |
+| `tagIds` | Every tag the video should have. Tags left out are removed, and `[]` removes them all. See [List tags](#list-tags). |
+
+A successful request returns `204` with no body.
+
+## Set the thumbnail
+
+Send the image as `multipart/form-data` in a field named `imageFile`. It can be at most 10 MB.
+
+```bash
+curl -X POST "https://app.bmdrm.com/api/PublicVideos/VIDEO_ID/thumbnail" \
+  -H "API-KEY: YOUR_API_KEY" \
+  -F "imageFile=@cover.jpg"
+```
+
+The response contains the new thumbnail's URL:
+
+```json
+{ "url": "https://..." }
+```
+
+## List tags
+
+```bash
+curl "https://app.bmdrm.com/api/PublicTags" \
+  -H "API-KEY: YOUR_API_KEY"
+```
+
+The response lists your workspace's tags, sorted by label:
+
+```json
+[
+  { "id": "5e9b1c37-2d4a-4f86-b0e3-7a1c9d2e4b65", "label": "Beginner", "color": "#56CA00" },
+  { "id": "c2a7f4e9-1b3d-4e8a-a6f2-9d5c7b1e3f08", "label": "Intermediate", "color": "#FFB400" }
+]
+```
+
+To create a tag, see [Tags](/videos/tags).
+
+## Errors
+
+Most errors come with a message in an `error` field.
+
+| Status | Meaning |
+| --- | --- |
+| `400` | A field is missing, the title is empty, or the thumbnail isn't an image or is larger than 10 MB. |
+| `401` | The API key is missing, expired or revoked. |
+| `404` | The video, the collection or one of the tags doesn't exist. |
+| `502` | The thumbnail couldn't be saved. Try again. |

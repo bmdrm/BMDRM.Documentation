@@ -1,0 +1,57 @@
+---
+title: "Video library"
+description: "Find, filter and organize the videos in your workspace."
+---
+
+In the sidebar, select **Videos** to open your library. Your [collections](/videos/collections) are at the top, and your videos are below them, newest first.
+
+<Frame>
+  <img src="/images/videos/library.png" alt="The Videos page with a search box, a status filter, three collections and a grid of video cards" />
+</Frame>
+
+## Find a video
+
+- **Search** by title, video ID or tag.
+- **Filter** by status: Uploading, Pending, Processing, Ready or Failed. See [Video states](/encoding/states).
+- **Open a collection** to see only its videos. **Unorganized** holds the videos that aren't in a collection.
+
+Each card ends with the last characters of the video ID. Select them to copy the full ID, which you need for the API.
+
+## Work with one video
+
+Select a card to open the video's [details page](/videos/details), or select **⋮** on the card:
+
+- **Retry encoding**: on a failed video, process it again. See [Retry a failed video](/videos/details#retry-a-failed-video).
+- **Embed**: get the embed code or a direct play link. See [Embed a video](/playback/embed).
+- **Download**: download the original file.
+- **Move to collection**: move the video to a collection.
+- **Delete**: delete the video.
+
+## Work with several videos
+
+Hover over a card and select its check mark. Select as many videos as you need, then choose **Move to collection** or **Delete**.
+
+<Frame>
+  <img src="/images/videos/library-selected.png" alt="Two selected video cards and a bar showing 2 selected, with Move to collection, Delete and Clear" />
+</Frame>
+
+## Delete videos
+
+Deleting a video removes it and all its files. Its embeds and play links stop working.
+
+<Warning>
+  You can't undo a deletion.
+</Warning>
+
+## Who can manage videos
+
+These permissions control what a teammate can do in the library:
+
+| Permission | Allows |
+| --- | --- |
+| View videos | Browse the library and open video details. |
+| Upload videos | Upload videos from files, URLs and connected storage, and retry failed videos. |
+| Manage videos | Edit, tag, move, re-thumbnail and delete videos. |
+| Manage collections | Create, rename, move and delete collections. |
+
+See [Roles and permissions](/account/roles).

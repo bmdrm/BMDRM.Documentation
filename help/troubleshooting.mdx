@@ -1,0 +1,102 @@
+---
+title: "Troubleshooting"
+description: "Find why a video doesn't play, upload or process, and fix it."
+---
+
+## A video doesn't play
+
+Look at what shows in place of the video:
+
+| What you see | Cause | What to do |
+| --- | --- | --- |
+| **session is already used** | The link has already started the video once. | [Create a new session](/playback/sessions) every time the page loads. See [The video plays once](#the-video-plays-once-then-stops-working). |
+| **session Expired** | The link was created too long before the viewer opened it. | Create the session when the viewer opens the page, not in advance. |
+| **you are not authorized** | The link was changed or cut. | Use `urlToEdge` exactly as the API returns it. |
+| **This video can only be watched on the publisher's website.** | The link was opened directly, and your workspace doesn't allow it. | Embed the video, or turn on [Allow opening the player directly](/protection/allowed-websites#direct-links). |
+| The browser refuses to show the frame | The website isn't in your list of allowed websites. | [Add the website](/protection/allowed-websites#allowed-websites). `example.com` and `*.example.com` are two entries. |
+| A video saying yours is unavailable in this country | Your country rules exclude the viewer's country. | Check your [country rules](/protection/allowed-websites#countries). |
+
+If the player opens and shows its own message, see [Messages viewers may see](/playback/players#messages-viewers-may-see).
+
+### The player says the browser can't play protected video
+
+- Open the page over HTTPS. Browsers turn DRM off on plain HTTP pages, except on `localhost`.
+- Keep `encrypted-media` in the iframe's `allow` attribute. See the [embed code](/playback/embed#embed-code).
+- Use an up-to-date Chrome, Edge, Firefox or Safari.
+
+### The video plays once, then stops working
+
+The page shows a link that was already used. Check that:
+
+- **The link comes from your server.** The embed code in the dashboard has a link that plays once, for testing. On your site, [create a session](/playback/sessions) every time the page loads.
+- **The page isn't cached.** Exclude the pages that contain videos from your caching plugin or CDN.
+
+### Playback stops when another viewer starts
+
+Both viewers have the same viewer ID, so they share one [device limit](/protection/sessions#device-limit). Send a different `userId` for each viewer.
+
+### A change in the playback settings has no effect
+
+New rules, players and watermarks apply to the next video a viewer opens, within a minute. Reload the page to get a new session.
+
+## Creating a session fails
+
+| Status | What to do |
+| --- | --- |
+| `400` | Check `videoId`. Copy it from the video's [details page](/videos/details). |
+| `401` with `Video not found` | The video and the API key must belong to the same workspace. |
+| `401` otherwise | Check that the `API-KEY` header is sent, and that the key is still active under **Settings** › **API keys**. |
+| `403` | You [blocked this viewer](/protection/block-viewers). `blockedUntil` says until when. |
+
+## An upload fails
+
+### From the dashboard
+
+Select **Try again** in the upload panel. If it fails again, check that:
+
+- The file is a video of 20 GB or less.
+- Your [role](/account/roles) has the **Upload videos** permission.
+
+### From a URL
+
+The URL must point to the video file itself and open without signing in. To check, open it in a private window: the video should play or download. See [Which URLs work](/videos/upload-from-url#which-urls-work).
+
+### With the API
+
+See the [errors of the upload API](/videos/upload-api#errors).
+
+## A video isn't ready
+
+- **Failed:** select **Retry encoding** on the video. If BMDRM says the file can't be read as audio or video, export it again and upload the new copy.
+- **Processing:** long and high-resolution videos take more time. The **Home** page warns you about videos still processing after 2 hours.
+
+See [Video states](/encoding/states).
+
+## You can't sign in
+
+- **You forgot your password:** select **Forgot password?** on the sign-in page. See [Reset a forgotten password](/account/security#reset-a-forgotten-password).
+- **You lost your phone:** select **Use a recovery code**. See [If you lose your phone](/account/security#if-you-lose-your-phone).
+- **Your temporary password expired:** it works for 72 hours. Ask the teammate who invited you to send a new one.
+- **Your account is locked:** after several failed sign-ins, wait a few minutes.
+
+## Something is missing in the dashboard
+
+Your role decides which pages and buttons you see. Ask a teammate who manages members to [change your role](/account/team#change-access).
+
+## WordPress, Moodle and Flutter
+
+Each guide lists its own messages:
+
+- [WordPress messages](/integrations/wordpress#messages)
+- [Moodle messages](/integrations/moodle#messages)
+- [Flutter errors](/integrations/flutter#handle-errors)
+
+## Contact support
+
+Write to [contact@bmdrm.com](mailto:contact@bmdrm.com) with:
+
+- The video ID and the viewer ID.
+- The message and the code shown in the player.
+- The browser or device, and the time it happened.
+
+Never send an API key.

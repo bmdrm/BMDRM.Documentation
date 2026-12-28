@@ -1,0 +1,30 @@
+---
+title: "How protection works"
+description: "What protects your videos by default, and the rules you can add."
+---
+
+DRM, single-use playback links and the device limit protect every video from the moment it's ready. The other protections are yours to set up.
+
+| Protection | What it does | Setup |
+| --- | --- | --- |
+| [DRM](/protection/drm) | Keeps a downloaded copy of your video from playing. | Always on |
+| [Playback sessions](/protection/sessions) | Give each viewer their own link, which plays once. | Always on |
+| [Device limit](/protection/sessions#device-limit) | Stops viewers from sharing an account across devices. | Always on |
+| [Watermark](/protection/watermarks) | Shows who is watching, so a recording points back to them. | You choose the text |
+| [Allowed websites](/protection/allowed-websites) | Stops other sites from embedding your videos. | You list your sites |
+| [Countries](/protection/allowed-websites#countries) | Limits where your videos play. | You choose the countries |
+| [Viewer blocking](/protection/block-viewers) | Stops one viewer from watching. | You block the viewer |
+
+The watermark, website and country rules apply to every video in your workspace. Changes reach new playback sessions within a minute.
+
+## Recommended setup
+
+1. **Send your own viewer IDs.** Pass each viewer's ID as `userId` when you [create a session](/playback/sessions). The watermark, the device limit and viewer blocking all rely on it.
+2. **Show a moving watermark** with the viewer's ID. See [Watermarks](/protection/watermarks).
+3. **List your websites** and turn off **Allow opening the player directly**. See [Website and country rules](/protection/allowed-websites).
+
+The **Protection** panel on the dashboard's home page shows what's on and links to what's left:
+
+<Frame>
+  <img src="/images/protection/home-protection.png" alt="The Protection panel with Watermark, Embeds, Countries and Direct links all checked" style={{ maxWidth: "467px" }} />
+</Frame>

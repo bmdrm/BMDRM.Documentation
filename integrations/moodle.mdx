@@ -1,0 +1,65 @@
+---
+title: "Moodle"
+description: "Add protected videos to your Moodle courses."
+---
+
+The **BMDRM Video Filter** plugin turns a shortcode into a protected player, anywhere Moodle shows formatted text. It creates a [playback session](/playback/sessions) for each student.
+
+## Requirements
+
+- Moodle 4.0 to 4.4, with PHP 7.4 or later and its cURL extension.
+- A site served over HTTPS, whose server can reach `cdn-lb.video-crypt.com`.
+- A Moodle administrator account, to install the plugin.
+
+## Install the plugin
+
+1. Download [the plugin's ZIP file](https://plugins.bmdrm.com/moodle-filter_bmdrm.zip). Don't extract it.
+2. In Moodle, go to **Site administration** › **Plugins** › **Install plugins**.
+3. Add the file under **ZIP package**, select **Install plugin from the ZIP file** and follow the steps.
+
+## Connect your workspace
+
+1. In the BMDRM dashboard, [create an API key](/get-started/api-keys#create-a-key).
+2. In Moodle, go to **Site administration** › **Plugins** › **Filters** › **BMDRM Video Filter**.
+3. Paste the key in **BMDRM API Key** and select **Save changes**.
+
+<Frame>
+  <img src="/images/integrations/moodle-settings.png" alt="The BMDRM Video Filter settings in Moodle, with the BMDRM API Key field" />
+</Frame>
+
+## Turn on the filter
+
+1. Go to **Site administration** › **Plugins** › **Filters** › **Manage filters**.
+2. On the **BMDRM Video Filter** row, set **Active?** to **On**.
+
+<Frame>
+  <img src="/images/integrations/moodle-filters.png" alt="The Manage filters page, with BMDRM Video Filter set to On" />
+</Frame>
+
+## Add a video
+
+1. Copy the video's ID from its [details page](/videos/details).
+2. In a page, a label, a forum post or any other text area, enter the shortcode:
+
+```text
+[bmdrm video="VIDEO_ID"]
+```
+
+3. Save. The player replaces the shortcode.
+
+You can add several videos to one page. If the shortcode stays as text, check that the filter is on and that the shortcode is written exactly as above, with straight quotes.
+
+## Who can watch
+
+Viewers must be signed in to Moodle; guests can't watch. In a course, a video plays for the people who can access that course: enrolled students, teachers and managers.
+
+The viewer ID is the Moodle username. Use it to [block a viewer](/protection/block-viewers), or show it over the video with a [watermark](/protection/watermarks).
+
+## Messages
+
+| Message | What to do |
+| --- | --- |
+| **Video service not configured. Please contact your administrator.** | Add your API key in the plugin's settings. |
+| **You must be logged in and have access to this course to view this video.** | The viewer signs in, or you enroll them in the course. |
+| **Too many requests. Please wait a moment and refresh.** | The viewer opened many videos in a short time. Wait a minute, then refresh. |
+| **Video service unavailable. Please try again later.** | Check the API key, the video ID, and that your server can reach `cdn-lb.video-crypt.com` over HTTPS. |

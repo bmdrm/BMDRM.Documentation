@@ -1,0 +1,53 @@
+---
+title: "Manage your team"
+description: "Invite people to your workspace, change what they can do and remove their access."
+---
+
+Give each person their own account instead of sharing yours. Their [role](/account/roles) decides what they can see and do.
+
+<Frame>
+  <img src="/images/account/members.png" alt="The Members list with the owner, two active members and one invited member" />
+</Frame>
+
+## Invite a member
+
+1. Go to **Settings** › **Team** and select **Invite member**.
+2. Enter their **Email** and choose a **Role**.
+3. Select **Invite member**.
+
+<Frame>
+  <img src="/images/account/invite-member.png" alt="The Invite a member dialog with an email address and the Analyst role chosen" style={{ maxWidth: "480px" }} />
+</Frame>
+
+BMDRM emails them a temporary password. The dashboard shows it to you too, but only once, so copy it if you want to send it yourself.
+
+The temporary password works for 72 hours. At their first sign-in, they choose their own.
+
+## Member status
+
+| Status | Meaning |
+| --- | --- |
+| **Invited** | They haven't signed in yet. |
+| **Password expired** | They didn't sign in within 72 hours. Send a new temporary password. |
+| **Active** | They have signed in and chosen their password. |
+| **Disabled** | They can't sign in. |
+
+A **2FA** tag shows who has [two-factor authentication](/account/security#two-factor-authentication) on.
+
+## Change access
+
+Open the **⋮** menu on the member's row:
+
+| Action | What it does |
+| --- | --- |
+| **Change role** | Gives them another role. It applies right away. |
+| **Send a new temporary password** | Replaces their password. The current one stops working immediately. |
+| **Reset two-factor** | Turns off their two-factor authentication, for example when they lose their phone. They sign in with their password and can set it up again. BMDRM emails them about it. |
+| **Disable access** | Blocks them until you select **Enable access**. Their account and role stay. |
+| **Remove from team** | Deletes their account. What they uploaded or created stays in your workspace. |
+
+You can't change your own access or the owner's. You also can't manage someone who has permissions you don't have.
+
+## Who can manage members
+
+Inviting and managing members needs the **Manage members** permission. See [Roles and permissions](/account/roles).

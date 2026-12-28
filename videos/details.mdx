@@ -1,0 +1,44 @@
+---
+title: "Video details"
+description: "Edit a video, change its thumbnail and see its format, statistics and storage."
+---
+
+Select a video in your [library](/videos/library) to open its details page.
+
+<Frame>
+  <img src="/images/videos/video-details.png" alt="The details page of a video with its thumbnail, actions, details and the Codec and format tab" />
+</Frame>
+
+## Actions
+
+- **Embed**: get the embed code or a direct play link. See [Embed a video](/playback/embed).
+- **Retry encoding**: shown in place of **Embed** when the video failed. See [Retry a failed video](#retry-a-failed-video).
+- **Download**: download the original file.
+- **Edit**: change the title and description.
+- **⋮**: **Add tag**, **Move to collection** or **Delete**.
+
+To change the thumbnail, hover over it, select **Change thumbnail** and choose an image.
+
+## Retry a failed video
+
+When a video's status is **Failed**, select **Retry encoding**. BMDRM processes it again from the file you uploaded, so you don't need to upload it again. Its status goes back to **Pending**.
+
+<Frame>
+  <img src="/images/videos/video-retry.png" alt="A failed video with a Retry encoding button above Download and Edit" />
+</Frame>
+
+BMDRM also retries a video automatically when it fails for a temporary reason.
+
+Retrying needs the **Upload videos** permission.
+
+## Details
+
+The **Details** panel shows the title, the video ID, the description, the [tags](/videos/tags) and the [collection](/videos/collections). Your servers use the video ID to [create playback sessions](/playback/sessions).
+
+## Tabs
+
+| Tab | Shows |
+| --- | --- |
+| **Codec and format** | The size, duration, resolution, bitrate, codecs and container of your original file. Open **Technical details** for every value read from the file. |
+| **Statistics** | Views today, views over the last 30 days, audience retention and average bandwidth. |
+| **Storage** | The space taken by the original file, the Widevine files and the FairPlay files. |

@@ -1,0 +1,45 @@
+---
+title: "Import overview"
+description: "Bring videos into BMDRM from cloud drives, buckets and servers."
+---
+
+Imports copy videos from where they already are into your library. The original files stay where they are.
+
+In the sidebar, select **Imports**.
+
+<Frame>
+  <img src="/images/videos/imports-hub.png" alt="The Imports page with Google Drive, OneDrive, Dropbox, Amazon S3 and FTP and SFTP" />
+</Frame>
+
+## Sources
+
+| Source | How you connect |
+| --- | --- |
+| [Google Drive](/videos/import-google-drive) | Link a Google account. |
+| [OneDrive](/videos/import-onedrive) | Link a Microsoft account. |
+| [Dropbox](/videos/import-dropbox) | Pick files in the Dropbox Chooser. Nothing to link. |
+| [Amazon S3 and S3-compatible](/videos/import-s3) | Enter an access key for the bucket. |
+| [FTP, FTPS and SFTP](/videos/import-ftp) | Enter the server's address and credentials. |
+
+You connect a source once. You can connect several accounts, buckets or servers, and BMDRM keeps their credentials stored securely.
+
+## Import videos
+
+1. Open the source and select **Browse and import** on a connection.
+2. Open folders and select the videos to import.
+3. Select **Import**.
+
+BMDRM then shows each file as **Completed**, **Failed** or **Skipped**. Imported videos appear in your library and are processed like any upload.
+
+## Files you imported before
+
+If some of the files you select were imported before, BMDRM asks what to do with them. Importing a file again creates a second video: it doesn't replace the one you have. Choose the files to import again, or **Skip everything**.
+
+## Who can import
+
+| Permission | Allows |
+| --- | --- |
+| Manage connectors | Link and unlink accounts, buckets and servers. |
+| Upload videos | Import videos from connected sources. |
+
+See [Roles and permissions](/account/roles).

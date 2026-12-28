@@ -1,0 +1,178 @@
+---
+title: "Upload with the API"
+description: "Upload video files from your servers in chunks, and resume an upload that was interrupted."
+---
+
+Your servers upload a video in three steps: start an upload, send the file in chunks, and BMDRM assembles the video once the last chunk arrives.
+
+## What you'll need
+
+- An [API key](/get-started/api-keys). Send it in the `API-KEY` header of every request.
+- The file's size, and how many chunks you'll split it into.
+
+All upload requests go to:
+
+```text
+https://uploads.bmdrm.com/api/public/fileupload
+```
+
+## 1. Start the upload
+
+Send the file size, the number of chunks and a title:
+
+```bash
+curl -X POST "https://uploads.bmdrm.com/api/public/fileupload/Init" \
+  -H "API-KEY: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "totalChunks": 4,
+    "fileSize": 98304000,
+    "title": "Lighting for interviews"
+  }'
+```
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `totalChunks` | Yes | How many chunks you'll send. |
+| `fileSize` | Yes | The file's size in bytes. |
+| `title` | Yes | The video's title. |
+| `description` | No | The video's description. |
+| `collectionId` | No | The [collection](/videos/collections) to put the video in. Use **Copy ID** on the collection to get it. |
+
+The response contains the `uploadJobId` to send with every chunk. It is also the ID of the new video.
+
+```json
+{
+  "uploadJobId": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10"
+}
+```
+
+## 2. Send the chunks
+
+Split the file into chunks of the same size, except the last one, which can be smaller. Each chunk can be at most 30 MB.
+
+Send each chunk as `multipart/form-data` in a field named `chunkFile`, with three query parameters:
+
+| Parameter | Description |
+| --- | --- |
+| `chunkNumber` | The chunk's position, starting at 1. |
+| `hash` | The MD5 hash of the chunk, in hexadecimal. |
+| `uploadJobId` | The ID from step 1. |
+
+```bash
+curl "https://uploads.bmdrm.com/api/public/fileupload/Upload" \
+  --url-query chunkNumber=1 \
+  --url-query hash=CHUNK_MD5 \
+  --url-query uploadJobId=UPLOAD_JOB_ID \
+  -H "API-KEY: YOUR_API_KEY" \
+  -F "chunkFile=@chunk-1"
+```
+
+You can send chunks in any order, and several at once. Each response says whether the whole file has arrived:
+
+```json
+{ "jobCompleted": false }
+```
+
+When `jobCompleted` is `true`, BMDRM assembles and processes the video. It appears in your library, and you can play it once its status is **Ready**. See [Video states](/encoding/states).
+
+If you send a chunk that already arrived, the response includes `"duplicate": true` and nothing changes.
+
+## Example
+
+This Node.js 18+ script uploads a file in 25 MB chunks:
+
+```js
+import { createHash } from 'node:crypto'
+import { open, stat } from 'node:fs/promises'
+
+const API = 'https://uploads.bmdrm.com/api/public/fileupload'
+const API_KEY = process.env.BMDRM_API_KEY
+const CHUNK_SIZE = 25 * 1024 * 1024
+
+export async function uploadVideo(path, title) {
+  const { size } = await stat(path)
+  const totalChunks = Math.ceil(size / CHUNK_SIZE)
+
+  const init = await fetch(`${API}/Init`, {
+    method: 'POST',
+    headers: { 'API-KEY': API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ totalChunks, fileSize: size, title })
+  })
+  if (!init.ok) throw new Error(`Init failed: ${init.status} ${await init.text()}`)
+  const { uploadJobId } = await init.json()
+
+  const file = await open(path)
+  try {
+    for (let chunkNumber = 1; chunkNumber <= totalChunks; chunkNumber++) {
+      const start = (chunkNumber - 1) * CHUNK_SIZE
+      const chunk = Buffer.alloc(Math.min(CHUNK_SIZE, size - start))
+      await file.read(chunk, 0, chunk.length, start)
+
+      const hash = createHash('md5').update(chunk).digest('hex')
+      const body = new FormData()
+      body.append('chunkFile', new Blob([chunk]), `chunk-${chunkNumber}`)
+
+      const query = new URLSearchParams({ chunkNumber, hash, uploadJobId })
+      const response = await fetch(`${API}/Upload?${query}`, {
+        method: 'POST',
+        headers: { 'API-KEY': API_KEY },
+        body
+      })
+      if (!response.ok) throw new Error(`Chunk ${chunkNumber} failed: ${response.status} ${await response.text()}`)
+    }
+  } finally {
+    await file.close()
+  }
+
+  return uploadJobId // the new video's ID
+}
+```
+
+## Resume an interrupted upload
+
+Ask which chunks have arrived:
+
+```bash
+curl "https://uploads.bmdrm.com/api/public/fileupload/State" \
+  --url-query uploadJobId=UPLOAD_JOB_ID \
+  -H "API-KEY: YOUR_API_KEY"
+```
+
+`totalChunks` lists every chunk. A chunk that arrived shows its MD5 hash, and a missing one shows `null`. Send only the missing chunks.
+
+```json
+{
+  "uploadJobId": "3f0c1d7e-8a52-4b4e-9d61-2f7c8e5a9b10",
+  "totalChunks": {
+    "1": "9e107d9d372bb6826bd81d3542a419d6",
+    "2": null,
+    "3": null,
+    "4": null
+  }
+}
+```
+
+## Cancel an upload
+
+```bash
+curl "https://uploads.bmdrm.com/api/public/fileupload/Clear" \
+  --url-query uploadJobId=UPLOAD_JOB_ID \
+  -H "API-KEY: YOUR_API_KEY"
+```
+
+## Check an API key
+
+`GET /CheckApiKey` returns `200` when the key in the `API-KEY` header is valid, and `401` when it isn't.
+
+## Errors
+
+Errors come with a message in an `error` field.
+
+| Status | Meaning |
+| --- | --- |
+| `400` | The request is incomplete, or the chunk doesn't match its hash, its number or the size declared in step 1. |
+| `401` | The API key is missing, expired or revoked. |
+| `404` | The upload doesn't exist. Start the upload again. |
+| `409` | The same chunk is still being received from another request. Retry it shortly. |
+| `413` | The chunk is larger than 30 MB. |

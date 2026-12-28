@@ -1,0 +1,29 @@
+---
+title: "DRM"
+description: "How BMDRM encrypts your videos and which devices can play them."
+---
+
+BMDRM encrypts every video with DRM while [encoding](/encoding/overview) it. There is nothing to turn on.
+
+The video travels and downloads encrypted. To play it, the viewer's device asks for a license, and it gets one only during a valid [playback session](/protection/sessions). The browser or phone decrypts the video in its own DRM module, which never gives the key to the page. A file saved from the network doesn't play.
+
+## Supported browsers and devices
+
+The player picks the DRM system the device supports:
+
+| DRM system | Browsers and devices |
+| --- | --- |
+| Widevine | Chrome, Firefox and Android |
+| PlayReady | Edge on Windows |
+| FairPlay | Safari on Mac, iPhone and iPad |
+
+Viewers install nothing. In a browser without DRM support, the player shows **This browser can't play protected video**.
+
+## Requirements for your page
+
+- Serve the page over HTTPS. Browsers turn DRM off on plain HTTP pages, except on `localhost`.
+- Keep `encrypted-media` in the iframe's `allow` attribute. The [embed code](/playback/embed#embed-code) includes it.
+
+## DRM and screen recording
+
+DRM protects the video file and its stream. For copies made by recording the screen, add a [watermark](/protection/watermarks): it shows the viewer's ID in the recording.

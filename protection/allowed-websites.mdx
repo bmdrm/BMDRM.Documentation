@@ -1,0 +1,50 @@
+---
+title: "Website and country rules"
+description: "Choose which websites can embed your videos and in which countries they play."
+---
+
+These rules are under **Settings** › **Playback** and apply to every video in your workspace. After you select **Save changes**, new playback sessions follow them within a minute.
+
+## Allowed websites
+
+List the websites that can embed your videos. Browsers refuse to show the player on any other site. While the list is empty, any website can embed it.
+
+<Frame>
+  <img src="/images/protection/allowed-websites.png" alt="Allowed websites with lumen-academy.example.com and *.lumen-academy.example.com, and Allow opening the player directly turned off" />
+</Frame>
+
+Add up to 20 entries, without a path:
+
+| Entry | Allows |
+| --- | --- |
+| `example.com` | `example.com` only |
+| `learn.example.com` | `learn.example.com` only |
+| `*.example.com` | Every subdomain, such as `www.example.com`, but not `example.com` itself |
+
+To cover a whole site, add both `example.com` and `*.example.com`. Add your staging site too if you test there.
+
+The list is for websites. Videos in your mobile app play whatever it contains.
+
+## Direct links
+
+A playback link can also open the player [as a page of its own](/playback/embed#share-a-direct-play-link). To allow playback only inside your websites, turn off **Allow opening the player directly**. Anyone who opens a link directly then sees "This video can only be watched on the publisher's website."
+
+The switch applies once you list at least one website.
+
+## Countries
+
+Choose where viewers can watch:
+
+- **Everywhere:** no limit.
+- **Only in:** viewers can watch only in the countries you choose.
+- **Everywhere except:** viewers can watch anywhere but in the countries you choose.
+
+<Frame>
+  <img src="/images/protection/countries.png" alt="The Countries rule set to Only in, with Canada, the United Kingdom and the United States" />
+</Frame>
+
+BMDRM checks the viewer's country when playback starts, on websites and in mobile apps. In a blocked country, a short video tells the viewer that yours is unavailable there. Viewers whose country can't be detected can always watch.
+
+## Who can change these rules
+
+They need the **Manage playback security** permission. See [Roles and permissions](/account/roles).

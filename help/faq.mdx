@@ -1,0 +1,95 @@
+---
+title: "Frequently asked questions"
+sidebarTitle: "FAQ"
+description: "Short answers about plans, videos, playback and protection."
+---
+
+If something isn't working, see [Troubleshooting](/help/troubleshooting).
+
+## Plans and billing
+
+### What does the free trial include?
+
+30 days, 5 GB of storage and 2 GB of bandwidth, without a payment card. To keep your videos online, [choose a plan](/get-started/pricing#choose-a-plan) before the trial ends. A trial can't be renewed.
+
+### How can I pay?
+
+By bank transfer or in cash. Your plan starts once BMDRM approves your payment. See [Billing and invoices](/account/billing).
+
+### Can I get a refund?
+
+Fees are non-refundable, except where the law requires it or a written agreement says otherwise. See the [terms of service](https://bmdrm.com/terms-of-service/). For a question about a payment, write to [contact@bmdrm.com](mailto:contact@bmdrm.com).
+
+### What happens if I go over my storage or bandwidth?
+
+Your services aren't stopped automatically. BMDRM emails you at 80% and 100% of your plan, so you can upgrade or buy extra storage and bandwidth. You can [change these alerts](/account/billing#usage-alerts).
+
+### Why does a video take more storage than the file I uploaded?
+
+BMDRM keeps your original file and two protected copies: one for Widevine and PlayReady, and one for FairPlay. The **Storage** tab of the video's [details page](/videos/details) shows the size of each.
+
+## Videos
+
+### Which files can I upload?
+
+MP4, MOV, MKV, WebM and other common formats, up to 20 GB each from the dashboard. See [Supported files](/encoding/supported-files).
+
+### How long does processing take?
+
+It depends on the length and resolution of the video. The status updates on its own, and you can keep working or close the page. See [Video states](/encoding/states).
+
+### Which qualities do viewers get?
+
+Every standard resolution from 144p up to your video's own, with a maximum of 4K. See [Resolutions](/encoding/overview#resolutions).
+
+### Can I get my original file back?
+
+Yes. Select **Download** on the video's [details page](/videos/details), or [get a download link](/api-reference/videos/get-a-download-link) with the API.
+
+### How do I know when a video is ready with the API?
+
+Call [Get a video](/api-reference/videos/get-a-video) every minute or so, until its `status` is `Ready`. Stop too if it's `Failed` or `ScanFailed`: the video couldn't be processed.
+
+## Playback
+
+### Can I use the same playback link for all my viewers?
+
+No. A link starts the video once, for one viewer, and expires after a set time. Your server [creates a new one](/playback/sessions) every time a viewer opens a video.
+
+### Can I share a video without a website?
+
+Yes. Copy a [direct play link](/playback/embed#share-a-direct-play-link) from the dashboard and send it to one person.
+
+### Which browsers and devices play BMDRM videos?
+
+Chrome, Edge, Firefox and Safari on computers, and the browsers of Android phones, iPhones and iPads. See [Supported browsers and devices](/protection/drm#supported-browsers-and-devices).
+
+### Do viewers need to install anything?
+
+No. The video plays in the browser or in your app.
+
+### Does BMDRM work with my website or app?
+
+Any website can [embed the player](/playback/embed). There are plugins for [WordPress](/integrations/wordpress) and [Moodle](/integrations/moodle), and a [Flutter SDK](/integrations/flutter) for Android and iOS apps.
+
+## Protection
+
+### Can viewers download my videos?
+
+They can't get a playable file. The video reaches the browser encrypted, and a file saved from the network doesn't play. See [DRM](/protection/drm).
+
+### How do I find who recorded a video?
+
+Show a [watermark](/protection/watermarks) with the viewer's ID. The ID appears in the recording, and you can then [block that viewer](/protection/block-viewers).
+
+### Can a viewer share their account?
+
+BMDRM limits how many devices a viewer can stream on at once. Over the limit, their oldest session stops. See [Device limit](/protection/sessions#device-limit).
+
+### Can I choose where my videos play?
+
+Yes. You can list the websites that may embed them, and allow or exclude countries. See [Website and country rules](/protection/allowed-websites).
+
+## Contact us
+
+Write to [contact@bmdrm.com](mailto:contact@bmdrm.com).

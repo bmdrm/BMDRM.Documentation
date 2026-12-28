@@ -1,0 +1,67 @@
+---
+title: "Watermarks"
+description: "Show the viewer's ID over your videos, so a recording points back to them."
+---
+
+A watermark is text drawn over the video during playback. With the viewer's ID in it, a screen recording shows who made it.
+
+<Frame>
+  <img src="/images/protection/watermarks.png" alt="The Watermarks page with two watermarks, Learner ID shown to viewers, and three templates" />
+</Frame>
+
+## Create a watermark
+
+1. In the sidebar, select **Watermarks**, then **New watermark**. You can also start from a template: **Trace leaks**, **Brand the corner** or **Mark it private**.
+2. Choose **Moving** or **Fixed**.
+3. Under **What viewers see**, type a text and add [placeholders](#placeholders).
+4. Enter a name. Only your team sees it.
+5. Set the movement or the position, then the style.
+6. Select **Save**.
+7. Back in the list, open the **⋮** menu on its row and select **Show to viewers**.
+
+Viewers see one watermark at a time, over every video. You can also choose it under **Settings** › **Playback** › **Default watermark**, where **No watermark** turns it off. New sessions use your choice within a minute.
+
+## Placeholders
+
+The player fills these in when playback starts:
+
+| Placeholder | What viewers see |
+| --- | --- |
+| **Viewer ID** | The `userId` you sent when you [created the session](/playback/sessions). |
+| **IP address** | The viewer's IP address. |
+| **Date and time** | When playback started, in UTC, like `2026-12-28 10:15:00`. |
+
+You can mix them with your own text, up to 120 characters in all.
+
+<Tip>
+  Use an ID you can look up but that means nothing to others, such as a customer number. Viewers see it on screen, so avoid email addresses and names.
+</Tip>
+
+## Moving or fixed
+
+- **Moving** jumps to a random spot, which makes it hard to crop or cover. Under **Moves every**, choose how long it stays in one spot, from 1 to 60 seconds. It hides for 5 seconds before each jump.
+- **Fixed** stays where you put it. Choose one of nine positions, or drag it on the preview. It suits a brand name.
+
+## Style
+
+<Frame>
+  <img src="/images/protection/watermark-settings.png" alt="The watermark settings: text with the Viewer ID placeholder, name, Moves every 5 s, size, opacity and color" />
+</Frame>
+
+- **Size** is a share of the video's height, from 1% to 30%, so the watermark scales with the player.
+- **Opacity** goes from 20% to 100%.
+- **Color** is one of six presets or your own.
+
+Check the result on the preview, with a dark and a light video, on desktop and phone. Under **Try it as a viewer**, enter one of your longest viewer IDs to see that it fits.
+
+<Frame>
+  <img src="/images/protection/watermark-preview.png" alt="The watermark preview with viewer-4821 over a dark video, and the Try it as a viewer fields" />
+</Frame>
+
+## In the player
+
+The watermark stays over the video in fullscreen too. If someone removes or hides it with the browser's developer tools, the player puts it back.
+
+## Who can change watermarks
+
+Creating, editing and deleting watermarks needs the **Manage watermarks** permission. Choosing the one viewers see needs **Manage playback security**. See [Roles and permissions](/account/roles).

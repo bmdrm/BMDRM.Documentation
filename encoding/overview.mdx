@@ -1,0 +1,56 @@
+---
+title: "How encoding works"
+description: "What BMDRM does to a video between upload and playback."
+---
+
+After you upload a video, BMDRM encodes it for streaming and protects it with DRM. There are no settings to choose.
+
+## From upload to playback
+
+1. **BMDRM reads your file** and makes a thumbnail. The video appears in your library as **Pending**.
+2. **BMDRM encodes the video** in several resolutions. Its status is **Processing**, with the progress shown on its card.
+3. **BMDRM encrypts every resolution** for Widevine, PlayReady and FairPlay.
+4. **The video is Ready** to embed and play.
+
+See [Video states](/encoding/states).
+
+## Resolutions
+
+BMDRM encodes your video in the standard resolutions, from 144p up to 2160p (4K), and never above your video's own resolution:
+
+| Resolution | Height |
+| --- | --- |
+| 2160p (4K) | 2160 pixels |
+| 1440p | 1440 pixels |
+| 1080p | 1080 pixels |
+| 720p | 720 pixels |
+| 480p | 480 pixels |
+| 360p | 360 pixels |
+| 240p | 240 pixels |
+| 144p | 144 pixels |
+
+The width follows your video's aspect ratio, so nothing is cropped or stretched.
+
+During playback, the player picks the resolution that suits the viewer's connection and switches as it changes.
+
+## Codecs
+
+| Track | Codec |
+| --- | --- |
+| Video | H.264, High profile |
+| Audio | AAC, with the same channels as your file: stereo stays stereo and 5.1 stays 5.1 |
+
+## DRM protection
+
+Every video is encrypted from its first second. BMDRM makes two protected copies, and the player uses the one the viewer's device supports:
+
+| Copy | Streaming format | Used by |
+| --- | --- | --- |
+| Widevine and PlayReady | DASH | Chrome, Firefox and Android use Widevine. Edge on Windows uses PlayReady. |
+| FairPlay | HLS | Safari on Mac, iPhone and iPad |
+
+## Storage
+
+Your storage holds three versions of each video: the original file, the DASH copy and the HLS copy. That's why a video takes more space than the file you uploaded. The **Storage** tab of a video's [details page](/videos/details) shows the size of each, with the DASH copy as **Widevine files** and the HLS copy as **FairPlay files**.
+
+BMDRM keeps your original file, so you can download it from your library at any time.
